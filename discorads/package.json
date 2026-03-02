@@ -1,0 +1,17 @@
+{
+  "name": "@discorads/sdk",
+  "version": "0.1.0",
+  "description": "DiscorAds SDK for Discord bot publishers",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": ["discord", "ads", "discorads", "publisher"],
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}
