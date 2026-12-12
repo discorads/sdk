@@ -1,9 +1,13 @@
-<div class="tabs" data-tabs="pm">
-  <div class="tab-list" role="tablist">
-    <button role="tab" type="button" data-tab="npm" aria-selected="true">npm</button>
-    <button role="tab" type="button" data-tab="pnpm" aria-selected="false">pnpm</button>
-    <button role="tab" type="button" data-tab="bun" aria-selected="false">bun</button>
-    <button role="tab" type="button" data-tab="yarn" aria-selected="false">yarn</button>
+{%- assign t = site.data.i18n[page.lang] -%}
+<div class="window terminal" data-tabs="pm">
+  <div class="window-bar">
+    <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div class="window-tabs" role="tablist" aria-label="{{ t.package_manager }}">
+      <button role="tab" type="button" data-tab="npm" aria-selected="true">npm</button>
+      <button role="tab" type="button" data-tab="pnpm" aria-selected="false">pnpm</button>
+      <button role="tab" type="button" data-tab="bun" aria-selected="false">bun</button>
+      <button role="tab" type="button" data-tab="yarn" aria-selected="false">yarn</button>
+    </div>
   </div>
   <pre data-panel="npm"><code>npm install @discorads/sdk</code></pre>
   <pre data-panel="pnpm" hidden><code>pnpm add @discorads/sdk</code></pre>

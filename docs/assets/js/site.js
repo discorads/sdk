@@ -75,24 +75,93 @@ function collapseMenuOnSmallScreens() {
   }
 }
 
-function addCopyButtons() {
-  for (const pre of document.querySelectorAll('.prose pre, .tabs pre')) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'copy';
-    button.textContent = text.copy;
-    button.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(pre.querySelector('code')?.textContent ?? '');
-      } catch {
-        return;
-      }
-      button.textContent = text.copied;
-      setTimeout(() => {
-        button.textContent = text.copy;
-      }, 1500);
-    });
-    pre.appendChild(button);
+const WINDOW_FILES = {
+  ts: 'bot.ts',
+  js: 'bot.js',
+  json: 'response.json',
+  http: 'request.http',
+  bash: 'terminal',
+  sh: 'terminal',
+};
+
+function element(name, className, content) {
+  const node = document.createElement(name);
+  node.className = className;
+  if (content !== undefined) {
+    node.textContent = content;
+  }
+  return node;
+}
+
+function copyButton(readText) {
+  const button = element('button', 'copy', text.copy);
+  button.type = 'button';
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(readText());
+    } catch {
+      return;
+    }
+    button.textContent = text.copied;
+    button.dataset.done = '';
+    setTimeout(() => {
+      button.textContent = text.copy;
+      delete button.dataset.done;
+    }, 1500);
+  });
+  return button;
+}
+
+function windowDots() {
+  const dots = element('span', 'window-dots');
+  dots.setAttribute('aria-hidden', 'true');
+  dots.append(element('i', ''), element('i', ''), element('i', ''));
+  return dots;
+}
+
+function lineNumbers(code) {
+  const count = code.textContent.replace(/\n$/, '').split('\n').length;
+  const gutter = element(
+    'div',
+    'window-gutter',
+    Array.from({ length: count }, (_, index) => index + 1).join('\n'),
+  );
+  gutter.setAttribute('aria-hidden', 'true');
+  return gutter;
+}
+
+function wrapInEditorWindow(block, language) {
+  const code = block.querySelector('code');
+  const shell = element('div', 'window editor');
+  const bar = element('div', 'window-bar');
+  const body = element('div', 'window-body');
+  bar.append(windowDots(), element('span', 'window-file', WINDOW_FILES[language] ?? 'snippet'));
+  if (language) {
+    bar.append(element('span', 'window-lang', language));
+  }
+  bar.append(copyButton(() => code.textContent));
+  block.replaceWith(shell);
+  if (code.textContent.trim() !== '') {
+    body.append(lineNumbers(code));
+  }
+  body.append(block);
+  shell.append(bar, body);
+}
+
+function buildCodeWindows() {
+  for (const block of document.querySelectorAll('.prose div.highlighter-rouge')) {
+    const language = [...block.classList]
+      .find((name) => name.startsWith('language-'))
+      ?.slice('language-'.length);
+    wrapInEditorWindow(block, language);
+  }
+  for (const pre of document.querySelectorAll('.widget pre')) {
+    wrapInEditorWindow(pre, 'json');
+  }
+  for (const terminal of document.querySelectorAll('.window.terminal')) {
+    terminal
+      .querySelector('.window-bar')
+      .append(copyButton(() => terminal.querySelector('pre:not([hidden]) code').textContent));
   }
 }
 
@@ -286,7 +355,7 @@ function setUpResultExplorer() {
 
 setUpThemeToggle();
 collapseMenuOnSmallScreens();
-addCopyButtons();
+buildCodeWindows();
 setUpTabs();
 buildTableOfContents();
 animateCounters();
