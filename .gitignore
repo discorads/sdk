@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+.context
+.env*
+.DS_Store
+*.tgz
