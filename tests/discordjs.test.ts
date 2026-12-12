@@ -18,6 +18,40 @@ const TAGS = [
   { id: 'tag_music', name: 'Music' },
 ];
 
+interface ShownCard {
+  flags: number;
+  color: number;
+  logo: string;
+  texts: string[];
+  menu: Record<string, unknown> | undefined;
+}
+
+function shownCard(payload: unknown): ShownCard {
+  const { flags, components } = payload as {
+    flags: number;
+    components: [{ accent_color: number; components: Record<string, unknown>[] }];
+  };
+  const [container] = components;
+  const [section, ...rest] = container.components as [
+    { components: { content: string }[]; accessory: { media: { url: string } } },
+    ...{ type: number; content?: string; components?: Record<string, unknown>[] }[],
+  ];
+  return {
+    flags,
+    color: container.accent_color,
+    logo: section.accessory.media.url,
+    texts: [
+      ...section.components.map((text) => text.content),
+      ...rest.flatMap((component) => (component.content ? [component.content] : [])),
+    ],
+    menu: rest.find((component) => component.type === 1)?.components?.[0],
+  };
+}
+
+const PRIVATE_CARD = 64 | 32768;
+const BRAND = 0x815cf0;
+const ERROR = 0xca2121;
+
 let api: ApiServer;
 let client: DiscorAdsClient;
 
@@ -114,35 +148,36 @@ describe('the discorads command', () => {
     ]);
   });
 
-  test('setup shows the topics to pick, privately', async () => {
+  test('setup shows a private DiscorAds card with the topics to pick', async () => {
     api.reply(() => ({ body: { data: TAGS } }));
     const { interaction, recorded } = commandInteraction('discorads', 'setup', 'fr');
 
     const result = await handleInteraction(client, interaction);
 
     expect(result).toEqual({ success: true, data: true });
-    expect(recorded.replies).toMatchObject([
-      {
-        flags: 64,
-        components: [
-          {
-            type: 1,
-            components: [
-              {
-                type: 3,
-                custom_id: 'discorads:topics:fr',
-                min_values: 1,
-                max_values: 2,
-                options: [
-                  { label: 'Gaming', value: 'tag_gaming' },
-                  { label: 'Music', value: 'tag_music' },
-                ],
-              },
-            ],
-          },
+    expect(recorded.replies).toHaveLength(1);
+    expect(recorded.replies[0]).not.toHaveProperty('content');
+    expect(shownCard(recorded.replies[0])).toEqual({
+      flags: PRIVATE_CARD,
+      color: BRAND,
+      logo: 'https://discorads.com/img/icon.png',
+      texts: [
+        '### Set up sponsored messages',
+        '**Language:** Français\nPick the topics that describe this server. Sponsored messages are matched on them, never on your members.',
+        '-# DiscorAds · Sponsored messages for Discord bots',
+      ],
+      menu: {
+        type: 3,
+        custom_id: 'discorads:topics:fr',
+        placeholder: 'Topics of this server',
+        min_values: 1,
+        max_values: 2,
+        options: [
+          { label: 'Gaming', value: 'tag_gaming' },
+          { label: 'Music', value: 'tag_music' },
         ],
       },
-    ]);
+    });
   });
 
   test('setup offers at most the 25 topics a Discord menu can hold', async () => {
@@ -155,32 +190,35 @@ describe('the discorads command', () => {
 
     await handleInteraction(client, interaction);
 
-    expect(recorded.replies).toMatchObject([
-      { components: [{ components: [{ max_values: 25 }] }] },
-    ]);
+    expect(shownCard(recorded.replies[0]).menu).toMatchObject({ max_values: 25 });
   });
 
-  test('setup says so when the topics cannot be loaded', async () => {
+  test('setup shows an error card when the topics cannot be loaded', async () => {
     api.reply(() => ({ status: 500 }));
     const { interaction, recorded } = commandInteraction('discorads', 'setup', 'en');
 
     const result = await handleInteraction(client, interaction);
 
     expect(result).toEqual({ success: true, data: true });
-    expect(recorded.replies).toEqual([
-      { content: 'DiscorAds could not be reached. Try again in a moment.', flags: 64 },
-    ]);
+    expect(shownCard(recorded.replies[0])).toMatchObject({
+      flags: PRIVATE_CARD,
+      color: ERROR,
+      texts: [
+        '### DiscorAds could not be reached',
+        'Nothing was changed. Try again in a moment.',
+        '-# DiscorAds · Sponsored messages for Discord bots',
+      ],
+      menu: undefined,
+    });
   });
 
-  test('setup says so when DiscorAds lists no topic', async () => {
+  test('setup shows an error card when DiscorAds lists no topic', async () => {
     api.reply(() => ({ body: { data: [] } }));
     const { interaction, recorded } = commandInteraction('discorads', 'setup', 'en');
 
     await handleInteraction(client, interaction);
 
-    expect(recorded.replies).toEqual([
-      { content: 'DiscorAds could not be reached. Try again in a moment.', flags: 64 },
-    ]);
+    expect(shownCard(recorded.replies[0])).toMatchObject({ color: ERROR, menu: undefined });
   });
 
   test('a topic menu that names an unknown language is left alone', async () => {
@@ -193,7 +231,7 @@ describe('the discorads command', () => {
     expect(api.requests).toEqual([]);
   });
 
-  test('picking topics turns ads on with the chosen language and topics', async () => {
+  test('picking topics turns ads on and replaces the card, in the member language', async () => {
     api.reply(() => ({
       body: { guildId: 'guild_1', enabled: true, language: 'fr', tagIds: ['tag_music'] },
     }));
@@ -211,13 +249,29 @@ describe('the discorads command', () => {
         body: { language: 'fr', tagIds: ['tag_music'] },
       },
     ]);
-    expect(recorded.updates).toEqual([
-      {
-        content:
-          'Les messages sponsorisés sont activés sur ce serveur. Lancez `/discorads disable` pour les arrêter.',
-        components: [],
-      },
-    ]);
+    expect(shownCard(recorded.updates[0])).toEqual({
+      flags: 32768,
+      color: BRAND,
+      logo: 'https://discorads.com/img/icon.png',
+      texts: [
+        '### Les messages sponsorisés sont activés',
+        '**Langue :** Français\n**Thèmes choisis :** 1\nLancez `/discorads disable` pour les arrêter à tout moment.',
+        '-# DiscorAds · Messages sponsorisés pour bots Discord',
+      ],
+      menu: undefined,
+    });
+  });
+
+  test('picking topics shows an error card when ads could not be turned on', async () => {
+    api.reply(() => ({ status: 500 }));
+    const { interaction, recorded } = selectInteraction('discorads:topics:en', ['tag_music']);
+
+    await handleInteraction(client, interaction);
+
+    expect(shownCard(recorded.updates[0])).toMatchObject({
+      color: ERROR,
+      texts: ['### DiscorAds could not be reached', expect.any(String), expect.any(String)],
+    });
   });
 
   test('status tells a server where ads are on from one where they are not', async () => {
@@ -231,16 +285,27 @@ describe('the discorads command', () => {
     const off = commandInteraction('discorads', 'status', null);
     await handleInteraction(client, off.interaction);
 
-    expect(on.recorded.replies).toEqual([
-      { content: 'Sponsored messages are on. Language: en. Topics picked: 1.', flags: 64 },
+    expect(shownCard(on.recorded.replies[0]).texts.slice(0, 2)).toEqual([
+      '### Sponsored messages are on',
+      '**Language:** English\n**Topics picked:** 1',
     ]);
-    expect(off.recorded.replies).toEqual([
-      {
-        content:
-          'Sponsored messages are off for this server. Run `/discorads setup` to turn them on.',
-        flags: 64,
-      },
-    ]);
+    expect(shownCard(off.recorded.replies[0])).toMatchObject({
+      color: BRAND,
+      texts: [
+        '### Sponsored messages are off',
+        'Run `/discorads setup` to turn them on for this server.',
+        expect.any(String),
+      ],
+    });
+  });
+
+  test('status shows an error card when DiscorAds does not answer', async () => {
+    api.reply(() => ({ status: 500 }));
+    const { interaction, recorded } = commandInteraction('discorads', 'status', null);
+
+    await handleInteraction(client, interaction);
+
+    expect(shownCard(recorded.replies[0])).toMatchObject({ color: ERROR });
   });
 
   test('disable turns ads off', async () => {
@@ -250,9 +315,20 @@ describe('the discorads command', () => {
     await handleInteraction(client, interaction);
 
     expect(api.requests).toMatchObject([{ method: 'DELETE', path: '/sdk/v1/guilds/guild_1' }]);
-    expect(recorded.replies).toEqual([
-      { content: 'Sponsored messages are now off for this server.', flags: 64 },
-    ]);
+    expect(shownCard(recorded.replies[0])).toMatchObject({
+      flags: PRIVATE_CARD,
+      color: BRAND,
+      texts: ['### Sponsored messages are off', expect.any(String), expect.any(String)],
+    });
+  });
+
+  test('disable shows an error card when ads could not be turned off', async () => {
+    api.reply(() => ({ status: 500 }));
+    const { interaction, recorded } = commandInteraction('discorads', 'disable', null);
+
+    await handleInteraction(client, interaction);
+
+    expect(shownCard(recorded.replies[0])).toMatchObject({ color: ERROR });
   });
 
   test('leaves the commands and menus of the bot alone', async () => {

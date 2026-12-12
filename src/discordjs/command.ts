@@ -1,33 +1,30 @@
 import type {
   ChatInputCommandInteraction,
   Interaction,
-  InteractionReplyOptions,
-  InteractionUpdateOptions,
   RESTPostAPIChatInputApplicationCommandsJSONBody,
   StringSelectMenuInteraction,
 } from 'discord.js';
 import type { DiscorAdsClient } from '../client.js';
 import { fail, ok, type Result } from '../result.js';
 import type { GuildLanguage, Tag } from '../types.js';
-import { COMMAND_MESSAGES, type CommandMessages, commandLocale } from './messages.js';
+import { type Card, cardReply, cardUpdate } from './card.js';
+import {
+  type CardText,
+  COMMAND_MESSAGES,
+  type CommandMessages,
+  commandLocale,
+  LANGUAGE_NAMES,
+} from './messages.js';
 
 const COMMAND_NAME = 'discorads';
 const TOPICS_PREFIX = 'discorads:topics:';
 const LANGUAGES: readonly GuildLanguage[] = ['en', 'fr', 'es', 'de', 'it'];
-const LANGUAGE_NAMES: Record<GuildLanguage, string> = {
-  en: 'English',
-  fr: 'Français',
-  es: 'Español',
-  de: 'Deutsch',
-  it: 'Italiano',
-};
 const MANAGE_SERVER_PERMISSION = '32';
 const SERVER_CONTEXT = 0;
 const SUBCOMMAND = 1;
 const STRING_OPTION = 3;
 const ACTION_ROW = 1;
 const STRING_SELECT = 3;
-const EPHEMERAL = 64;
 const MAX_SELECT_OPTIONS = 25;
 
 /** The `/discorads` command to register with Discord, restricted to members who manage the server. */
@@ -76,23 +73,22 @@ function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-function privately(content: string): InteractionReplyOptions {
-  return { content, flags: EPHEMERAL };
+function card(text: CardText, messages: CommandMessages): Card {
+  return { ...text, footer: messages.footer };
 }
 
-function topicPicker(
-  language: GuildLanguage,
-  tags: Tag[],
-  messages: CommandMessages,
-): InteractionReplyOptions {
+function failure(messages: CommandMessages): Card {
+  return { ...card(messages.failed, messages), failed: true };
+}
+
+function topicPicker(language: GuildLanguage, tags: Tag[], messages: CommandMessages): Card {
   const options = tags.slice(0, MAX_SELECT_OPTIONS).map((tag) => ({
     label: tag.name,
     value: tag.id,
   }));
   return {
-    content: messages.pickTopics,
-    flags: EPHEMERAL,
-    components: [
+    ...card(messages.pickTopics(LANGUAGE_NAMES[language]), messages),
+    controls: [
       {
         type: ACTION_ROW,
         components: [
@@ -110,70 +106,76 @@ function topicPicker(
   };
 }
 
-async function setupReply(
+async function setupCard(
   client: DiscorAdsClient,
   interaction: ChatInputCommandInteraction,
   messages: CommandMessages,
-): Promise<InteractionReplyOptions> {
+): Promise<Card> {
   const language = LANGUAGES.find(
     (candidate) => candidate === interaction.options.getString('language', true),
   );
   const tags = await client.tags();
   if (!language || !tags.success || tags.data.length === 0) {
-    return privately(messages.failed);
+    return failure(messages);
   }
   return topicPicker(language, tags.data, messages);
 }
 
-async function statusReply(
+async function statusCard(
   client: DiscorAdsClient,
   guildId: string,
   messages: CommandMessages,
-): Promise<InteractionReplyOptions> {
+): Promise<Card> {
   const guild = await client.guild(guildId).get();
   if (guild.success && guild.data.enabled) {
-    return privately(messages.statusOn(guild.data.language, guild.data.tagIds.length));
+    return card(
+      messages.statusOn(LANGUAGE_NAMES[guild.data.language], guild.data.tagIds.length),
+      messages,
+    );
   }
   if (guild.success || guild.error.code === 'NOT_FOUND') {
-    return privately(messages.statusOff);
+    return card(messages.statusOff, messages);
   }
-  return privately(messages.failed);
+  return failure(messages);
 }
 
-async function disableReply(
+async function disableCard(
   client: DiscorAdsClient,
   guildId: string,
   messages: CommandMessages,
-): Promise<InteractionReplyOptions> {
+): Promise<Card> {
   const disabled = await client.guild(guildId).disable();
-  return privately(disabled.success ? messages.disabled : messages.failed);
+  return disabled.success ? card(messages.disabled, messages) : failure(messages);
 }
 
-async function commandReply(
+async function commandCard(
   client: DiscorAdsClient,
   interaction: ChatInputCommandInteraction,
   guildId: string,
-): Promise<InteractionReplyOptions> {
+): Promise<Card> {
   const messages = COMMAND_MESSAGES[commandLocale(interaction.locale)];
   const subcommand = interaction.options.getSubcommand();
   if (subcommand === 'setup') {
-    return setupReply(client, interaction, messages);
+    return setupCard(client, interaction, messages);
   }
   if (subcommand === 'disable') {
-    return disableReply(client, guildId, messages);
+    return disableCard(client, guildId, messages);
   }
-  return statusReply(client, guildId, messages);
+  return statusCard(client, guildId, messages);
 }
 
-async function topicsUpdate(
+async function topicsCard(
   client: DiscorAdsClient,
   interaction: StringSelectMenuInteraction,
   guildId: string,
   language: GuildLanguage,
-): Promise<InteractionUpdateOptions> {
+): Promise<Card> {
   const messages = COMMAND_MESSAGES[commandLocale(interaction.locale)];
   const enabled = await client.guild(guildId).enable({ language, tagIds: interaction.values });
-  return { content: enabled.success ? messages.enabled : messages.failed, components: [] };
+  if (!enabled.success) {
+    return failure(messages);
+  }
+  return card(messages.enabled(LANGUAGE_NAMES[language], interaction.values.length), messages);
 }
 
 /** Answers the `/discorads` command and its topic picker; resolves to `false` for any other interaction. */
@@ -186,7 +188,9 @@ export async function handleInteraction(
       return ok(false);
     }
     if (interaction.isChatInputCommand() && interaction.commandName === COMMAND_NAME) {
-      await interaction.reply(await commandReply(client, interaction, interaction.guildId));
+      await interaction.reply(
+        cardReply(await commandCard(client, interaction, interaction.guildId)),
+      );
       return ok(true);
     }
     if (interaction.isStringSelectMenu() && interaction.customId.startsWith(TOPICS_PREFIX)) {
@@ -197,7 +201,7 @@ export async function handleInteraction(
         return ok(false);
       }
       await interaction.update(
-        await topicsUpdate(client, interaction, interaction.guildId, language),
+        cardUpdate(await topicsCard(client, interaction, interaction.guildId, language)),
       );
       return ok(true);
     }
