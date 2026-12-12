@@ -257,7 +257,7 @@ describe('the discorads command', () => {
 
   test('leaves the commands and menus of the bot alone', async () => {
     const command = commandInteraction('quiz', 'start', null);
-    const menu = selectInteraction('quiz:answer', ['a']);
+    const menu = selectInteraction('quizmenu:choices:fr', ['a']);
     const outside = commandInteraction('discorads', 'status', null, { guildId: null });
 
     expect(await handleInteraction(client, command.interaction)).toEqual({
