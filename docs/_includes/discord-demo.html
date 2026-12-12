@@ -1,0 +1,26 @@
+{%- assign t = site.data.i18n[page.lang] -%}
+<figure class="demo" aria-label="{{ t.demo_caption }}">
+  <div class="discord">
+    <div class="msg">
+      <span class="avatar avatar-member" aria-hidden="true"></span>
+      <div><p class="who">{{ t.demo_member }}</p><p class="slash">/quiz answer Paris</p></div>
+    </div>
+    <div class="msg msg-bot">
+      <span class="avatar avatar-bot" aria-hidden="true"></span>
+      <div><p class="who">QuizBot <span class="app">APP</span></p><p>{{ t.demo_bot_answer }}</p></div>
+    </div>
+    <div class="msg msg-ad">
+      <span class="avatar avatar-bot" aria-hidden="true"></span>
+      <div>
+        <p class="who">QuizBot <span class="app">APP</span></p>
+        <div class="embed">
+          <p class="embed-title">{{ t.demo_ad_title }}</p>
+          <p>{{ t.demo_ad_text }}</p>
+          <p class="embed-foot">{{ t.demo_sponsored }} · DiscorAds</p>
+        </div>
+        <span class="link-button">{{ t.demo_ad_button }} ↗</span>
+      </div>
+    </div>
+  </div>
+  <figcaption>{{ t.demo_caption }}</figcaption>
+</figure>
