@@ -245,6 +245,17 @@ describe('when something goes wrong', () => {
     });
   });
 
+  test('gives no wait when the API does not name one', async () => {
+    api.reply(() => ({ status: 429 }));
+
+    const result = await client.me();
+
+    expect(result).toEqual({
+      success: false,
+      error: { code: 'RATE_LIMITED', message: 'The DiscorAds API answered with status 429.' },
+    });
+  });
+
   test('repeats a safe call once after a server error', async () => {
     api.reply(() => (api.requests.length === 1 ? { status: 503 } : { body: { id: 'app_1' } }));
 

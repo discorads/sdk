@@ -59,12 +59,8 @@ export class GuildClient {
   }
 
   /** Turns ads off for the server. */
-  async disable(): Promise<Result<void>> {
-    const result = await this.http.send<void>({ method: 'DELETE', path: this.path, retry: true });
-    if (result.success) {
-      this.cooldowns.release(this.guildId);
-    }
-    return result;
+  disable(): Promise<Result<void>> {
+    return this.http.send<void>({ method: 'DELETE', path: this.path, retry: true });
   }
 
   /** Asks for an ad to post on the server. Fails with a reason when there is none to show. */
