@@ -1,0 +1,17 @@
+{%- assign t = site.data.i18n[page.lang] -%}
+<section class="widget explorer" id="result-explorer">
+  <h3>{{ t.explorer_title }}</h3>
+  <div class="tab-list" role="tablist">
+    <button role="tab" type="button" data-case="ad" aria-selected="true">{{ t.explorer_ad }}</button>
+    <button role="tab" type="button" data-case="cooldown" aria-selected="false">{{ t.explorer_cooldown }}</button>
+    <button role="tab" type="button" data-case="nofill" aria-selected="false">{{ t.explorer_nofill }}</button>
+    <button role="tab" type="button" data-case="disabled" aria-selected="false">{{ t.explorer_disabled }}</button>
+    <button role="tab" type="button" data-case="sandbox" aria-selected="false">{{ t.explorer_sandbox }}</button>
+    <button role="tab" type="button" data-case="down" aria-selected="false">{{ t.explorer_down }}</button>
+  </div>
+  <pre><code id="explorer-code"></code></pre>
+  <p id="explorer-text" class="explorer-text"
+     data-ad="{{ t.explorer_ad_text }}" data-cooldown="{{ t.explorer_cooldown_text }}"
+     data-nofill="{{ t.explorer_nofill_text }}" data-disabled="{{ t.explorer_disabled_text }}"
+     data-sandbox="{{ t.explorer_sandbox_text }}" data-down="{{ t.explorer_down_text }}"></p>
+</section>

@@ -1,0 +1,48 @@
+- title:
+    en: Get started
+    fr: Démarrer
+  items:
+    - ref: quickstart
+      title:
+        en: Quickstart
+        fr: Démarrage rapide
+    - ref: sandbox
+      title:
+        en: Sandbox
+        fr: Bac à sable
+- title:
+    en: Guides
+    fr: Guides
+  items:
+    - ref: enable-a-server
+      title:
+        en: Turn ads on for a server
+        fr: Activer un serveur
+    - ref: show-an-ad
+      title:
+        en: Show an ad
+        fr: Afficher une pub
+    - ref: no-ad
+      title:
+        en: When there is no ad
+        fr: Quand il n'y a pas de pub
+    - ref: display-rules
+      title:
+        en: Display rules
+        fr: Règles d'affichage
+- title:
+    en: Reference
+    fr: Référence
+  items:
+    - ref: sdk-reference
+      title:
+        en: SDK
+        fr: SDK
+    - ref: http-reference
+      title:
+        en: HTTP API
+        fr: API HTTP
+    - ref: changelog
+      title:
+        en: Changelog
+        fr: Journal des versions

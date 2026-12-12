@@ -1,0 +1,23 @@
+title: DiscorAds SDK
+description: Show sponsored messages from your Discord bot and get paid per click.
+baseurl: /sdk
+url: https://discorads.github.io
+repository: discorads/sdk
+markdown: kramdown
+kramdown:
+  input: GFM
+highlighter: rouge
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: doc
+      lang: en
+  - scope:
+      path: fr
+    values:
+      lang: fr

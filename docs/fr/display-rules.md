@@ -1,0 +1,33 @@
+---
+ref: display-rules
+permalink: /fr/display-rules/
+title: Règles d'affichage
+description: Cinq règles gardent les pubs correctes pour les membres. Le SDK et l'API en appliquent la plupart à votre place.
+---
+
+## Les règles
+
+1. **Sur accord uniquement.** Un serveur ne reçoit des pubs qu'après l'accord d'un de ses administrateurs.
+2. **Toujours signalée.** Chaque pub porte la mention **Sponsorisé**, ou **Sponsored** sur les serveurs non francophones.
+3. **Après votre réponse, jamais dedans.** La pub est un message à part, posté une fois que votre bot a répondu.
+4. **Jamais en message privé, jamais dans un salon soumis à une limite d'âge.**
+5. **Au plus une pub toutes les 30 minutes par serveur.**
+{: .steps}
+
+## Qui applique quoi
+
+| Règle | Appliquée par |
+| --- | --- |
+| Accord | L'API |
+| Mention | L'API, dans le message |
+| Message séparé | Vous |
+| Pas de message privé | Vous : n'appelez `requestAd()` que pour un serveur |
+| Pas de salon à limite d'âge | Le SDK, quand vous passez `nsfw` |
+| 30 minutes | L'API, et la mémoire du SDK |
+
+## Aucune donnée de membre
+
+Le SDK envoie l'identifiant du serveur et rien sur les personnes qui s'y trouvent : ni identifiant d'utilisateur, ni contenu de message, ni liste de membres.
+
+> Une application qui retire la mention ou poste des pubs en message privé est désactivée.
+{: .danger}

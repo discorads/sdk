@@ -1,0 +1,42 @@
+---
+ref: show-an-ad
+permalink: /show-an-ad/
+title: Show an ad
+description: Request, post, confirm. Three calls, in that order.
+---
+
+## Request
+
+```ts
+const result = await discorads.guild(guildId).requestAd({ nsfw: channel.nsfw });
+```
+
+Ask **after** your bot has answered, so the member gets what they came for first.
+
+## Post
+
+`result.data.message` is a ready Discord payload with `embeds` and `components`. Pass it as is.
+
+```ts
+if (!result.success) return;
+const sent = await interaction.followUp(result.data.message);
+```
+
+With a channel instead of an interaction, `channel.send(result.data.message)` works the same way.
+
+> Post the message unchanged. The label and the tracked button are part of it.
+{: .warning}
+
+## Confirm
+
+```ts
+await result.data.confirm({ messageId: sent.id, channelId: sent.channelId });
+```
+
+Confirming tells DiscorAds the ad is really on screen. An ad that is not confirmed within two minutes is cancelled and its budget goes back to the advertiser. Confirming twice changes nothing.
+
+## Pace
+
+{% include cooldown-lab.html %}
+
+You do not need to count: ask as often as you like. While a server is on cooldown the SDK answers from memory, without calling the API.

@@ -1,0 +1,50 @@
+{%- assign lang = page.lang | default: 'en' -%}
+{%- assign t = site.data.i18n[lang] -%}
+{%- if lang == 'fr' -%}{%- assign prefix = '/fr' -%}{%- assign other_url = page.url | remove_first: '/fr' -%}{%- else -%}{%- assign prefix = '' -%}{%- assign other_url = page.url | prepend: '/fr' -%}{%- endif -%}
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+  <meta name="description" content="{{ page.description | default: site.description }}">
+  <link rel="icon" href="{{ '/assets/img/icon.png' | relative_url }}">
+  <link rel="alternate" hreflang="{{ t.other_lang_code }}" href="{{ other_url | relative_url }}">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('discorads-docs-theme'); } catch (e) {}
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+</head>
+<body class="{{ layout.body_class }}">
+  <a class="skip" href="#content">{{ t.docs }}</a>
+  <div class="beta">{{ t.beta }}</div>
+  <header class="top">
+    <a class="brand" href="{{ prefix | append: '/' | relative_url }}">
+      <img class="logo logo-light" src="{{ '/assets/img/icon.png' | relative_url }}" alt="" width="28" height="30">
+      <img class="logo logo-dark" src="{{ '/assets/img/icon-dark.png' | relative_url }}" alt="" width="28" height="28">
+      <span>DiscorAds <em>SDK</em></span>
+    </a>
+    <nav class="top-links" aria-label="{{ t.menu }}">
+      <a href="{{ prefix | append: '/quickstart/' | relative_url }}">{{ t.docs }}</a>
+      <a href="https://github.com/{{ site.repository }}">GitHub</a>
+      <a class="lang" href="{{ other_url | relative_url }}" lang="{{ t.other_lang_code }}">{{ t.other_lang }}</a>
+      <button class="icon-button" type="button" id="theme-toggle" aria-label="{{ t.theme }}" title="{{ t.theme }}">
+        <svg class="sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      </button>
+    </nav>
+  </header>
+  {{ content }}
+  <footer class="foot">
+    <span>{{ t.footer }}</span>
+    <a href="https://github.com/{{ site.repository }}/issues/new">{{ t.feedback }}</a>
+  </footer>
+  <script>window.DOCS_TEXT = { copy: {{ t.copy | jsonify }}, copied: {{ t.copied | jsonify }} };</script>
+  <script src="{{ '/assets/js/site.js' | relative_url }}" defer></script>
+</body>
+</html>
