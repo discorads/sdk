@@ -1,8 +1,9 @@
-import { CooldownCache } from './cooldown.js';
-import { GuildClient } from './guild.js';
-import { HttpClient } from './http.js';
-import { ok, type Result } from './result.js';
-import type { Application, Tag } from './types.js';
+import { HttpClient } from './core/http.js';
+import type { Result } from './core/result.js';
+import { type Application, readApplication } from './resources/applications.js';
+import { CooldownCache } from './resources/cooldown.js';
+import { GuildClient } from './resources/guilds.js';
+import { listTags, type Tag } from './resources/tags.js';
 
 const DEFAULT_BASE_URL = 'https://api.discorads.com';
 const DEFAULT_TIMEOUT_MS = 2000;
@@ -36,16 +37,11 @@ export class DiscorAdsClient {
 
   /** Checks the API key and tells which application and mode it belongs to. */
   me(): Promise<Result<Application>> {
-    return this.http.send<Application>({ method: 'GET', path: '/sdk/v1/me', retry: true });
+    return readApplication(this.http);
   }
 
   /** Lists the topics an administrator can pick when turning ads on. */
-  async tags(): Promise<Result<Tag[]>> {
-    const result = await this.http.send<{ data: Tag[] }>({
-      method: 'GET',
-      path: '/sdk/v1/tags',
-      retry: true,
-    });
-    return result.success ? ok(result.data.data) : result;
+  tags(): Promise<Result<Tag[]>> {
+    return listTags(this.http);
   }
 }

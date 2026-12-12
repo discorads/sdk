@@ -1,4 +1,4 @@
-import type { NoAdReason } from './result.js';
+import type { NoAdReason } from '../core/result.js';
 
 interface Hold {
   reason: NoAdReason;

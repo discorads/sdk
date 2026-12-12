@@ -1,15 +1,11 @@
 export { DiscorAdsClient, type DiscorAdsClientOptions } from './client.js';
-export { GuildClient } from './guild.js';
-export type { ErrorCode, NoAdReason, Result, SdkError } from './result.js';
-export type {
-  Ad,
-  AdDelivery,
-  AdMessage,
-  Application,
-  ApplicationMode,
-  Guild,
-  GuildLanguage,
-  GuildSettings,
-  RequestAdOptions,
-  Tag,
-} from './types.js';
+export type { ErrorCode, NoAdReason, Result, SdkError } from './core/result.js';
+export type { Ad, AdDelivery, AdMessage, RequestAdOptions } from './resources/ads.js';
+export type { Application, ApplicationMode } from './resources/applications.js';
+export {
+  type Guild,
+  GuildClient,
+  type GuildLanguage,
+  type GuildSettings,
+} from './resources/guilds.js';
+export type { Tag } from './resources/tags.js';

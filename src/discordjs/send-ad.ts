@@ -1,11 +1,7 @@
 import type { InteractionReplyOptions, RepliableInteraction } from 'discord.js';
-import type { DiscorAdsClient } from '../client.js';
-import { fail, ok, type Result } from '../result.js';
-import type { AdDelivery, AdMessage } from '../types.js';
-
-function describe(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
+import { fail, ok } from '../core/result.js';
+import type { AdDelivery, AdMessage, DiscorAdsClient, Result } from '../index.js';
+import { deliveryFailed } from './delivery.js';
 
 function discordPayload(message: AdMessage): InteractionReplyOptions {
   return message as unknown as InteractionReplyOptions;
@@ -36,7 +32,7 @@ export async function sendAd(
     const sent = await interaction.followUp(discordPayload(ad.message));
     delivery = { messageId: sent.id, channelId: sent.channelId };
   } catch (error) {
-    return fail('DELIVERY_FAILED', `Discord refused the sponsored message: ${describe(error)}`);
+    return deliveryFailed('Discord refused the sponsored message', error);
   }
   const confirmed = await ad.confirm(delivery);
   return confirmed.success ? ok(delivery) : confirmed;
