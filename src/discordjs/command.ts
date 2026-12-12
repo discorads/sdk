@@ -6,7 +6,7 @@ import type {
 } from 'discord.js';
 import type { DiscorAdsClient } from '../client.js';
 import { fail, ok, type Result } from '../result.js';
-import type { GuildLanguage, Tag } from '../types.js';
+import type { Guild, GuildLanguage, Tag } from '../types.js';
 import { type Card, cardReply, cardUpdate } from './card.js';
 import {
   type CardText,
@@ -81,13 +81,26 @@ function failure(messages: CommandMessages): Card {
   return { ...card(messages.failed, messages), failed: true };
 }
 
-function topicPicker(language: GuildLanguage, tags: Tag[], messages: CommandMessages): Card {
+function topicPicker(
+  language: GuildLanguage,
+  tags: Tag[],
+  current: Guild | undefined,
+  messages: CommandMessages,
+): Card {
   const options = tags.slice(0, MAX_SELECT_OPTIONS).map((tag) => ({
     label: tag.name,
     value: tag.id,
+    default: current?.tagIds.includes(tag.id) ?? false,
   }));
+  const text = current
+    ? messages.alreadyOn(
+        LANGUAGE_NAMES[current.language],
+        current.tagIds.length,
+        LANGUAGE_NAMES[language],
+      )
+    : messages.pickTopics(LANGUAGE_NAMES[language]);
   return {
-    ...card(messages.pickTopics(LANGUAGE_NAMES[language]), messages),
+    ...card(text, messages),
     controls: [
       {
         type: ACTION_ROW,
@@ -109,16 +122,23 @@ function topicPicker(language: GuildLanguage, tags: Tag[], messages: CommandMess
 async function setupCard(
   client: DiscorAdsClient,
   interaction: ChatInputCommandInteraction,
+  guildId: string,
   messages: CommandMessages,
 ): Promise<Card> {
   const language = LANGUAGES.find(
     (candidate) => candidate === interaction.options.getString('language', true),
   );
-  const tags = await client.tags();
+  const [tags, guild] = await Promise.all([client.tags(), client.guild(guildId).get()]);
   if (!language || !tags.success || tags.data.length === 0) {
     return failure(messages);
   }
-  return topicPicker(language, tags.data, messages);
+  if (guild.success) {
+    return topicPicker(language, tags.data, guild.data.enabled ? guild.data : undefined, messages);
+  }
+  if (guild.error.code !== 'NOT_FOUND') {
+    return failure(messages);
+  }
+  return topicPicker(language, tags.data, undefined, messages);
 }
 
 async function statusCard(
@@ -156,7 +176,7 @@ async function commandCard(
   const messages = COMMAND_MESSAGES[commandLocale(interaction.locale)];
   const subcommand = interaction.options.getSubcommand();
   if (subcommand === 'setup') {
-    return setupCard(client, interaction, messages);
+    return setupCard(client, interaction, guildId, messages);
   }
   if (subcommand === 'disable') {
     return disableCard(client, guildId, messages);

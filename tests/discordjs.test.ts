@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { discoradsCommand, handleInteraction, sendAd } from '../src/discordjs/index.js';
 import { DiscorAdsClient } from '../src/index.js';
-import { type ApiServer, startApiServer } from './api-server.js';
+import { type ApiServer, type ReceivedRequest, type Reply, startApiServer } from './api-server.js';
 import {
   answeredInteraction,
   commandInteraction,
@@ -46,6 +46,10 @@ function shownCard(payload: unknown): ShownCard {
     ],
     menu: rest.find((component) => component.type === 1)?.components?.[0],
   };
+}
+
+function setupApi(guildReply: Reply): (request: ReceivedRequest) => Reply {
+  return (request) => (request.path.endsWith('/tags') ? { body: { data: TAGS } } : guildReply);
 }
 
 const PRIVATE_CARD = 64 | 32768;
@@ -149,7 +153,7 @@ describe('the discorads command', () => {
   });
 
   test('setup shows a private DiscorAds card with the topics to pick', async () => {
-    api.reply(() => ({ body: { data: TAGS } }));
+    api.reply(setupApi({ status: 404 }));
     const { interaction, recorded } = commandInteraction('discorads', 'setup', 'fr');
 
     const result = await handleInteraction(client, interaction);
@@ -173,11 +177,63 @@ describe('the discorads command', () => {
         min_values: 1,
         max_values: 2,
         options: [
-          { label: 'Gaming', value: 'tag_gaming' },
-          { label: 'Music', value: 'tag_music' },
+          { label: 'Gaming', value: 'tag_gaming', default: false },
+          { label: 'Music', value: 'tag_music', default: false },
         ],
       },
     });
+  });
+
+  test('setup on a server where ads are on says so and selects its topics', async () => {
+    api.reply(
+      setupApi({
+        body: { guildId: 'guild_1', enabled: true, language: 'en', tagIds: ['tag_music'] },
+      }),
+    );
+    const { interaction, recorded } = commandInteraction('discorads', 'setup', 'fr');
+
+    await handleInteraction(client, interaction);
+
+    expect(shownCard(recorded.replies[0])).toMatchObject({
+      color: BRAND,
+      texts: [
+        '### Sponsored messages are already on',
+        '**Language:** English\n**Topics picked:** 1\nYour topics are selected below. Change them to update this server; its language will be set to Français.',
+        expect.any(String),
+      ],
+      menu: {
+        custom_id: 'discorads:topics:fr',
+        options: [
+          { label: 'Gaming', value: 'tag_gaming', default: false },
+          { label: 'Music', value: 'tag_music', default: true },
+        ],
+      },
+    });
+  });
+
+  test('setup on a server where ads were turned off starts from scratch', async () => {
+    api.reply(
+      setupApi({
+        body: { guildId: 'guild_1', enabled: false, language: 'en', tagIds: ['tag_music'] },
+      }),
+    );
+    const { interaction, recorded } = commandInteraction('discorads', 'setup', 'en');
+
+    await handleInteraction(client, interaction);
+
+    expect(shownCard(recorded.replies[0])).toMatchObject({
+      texts: ['### Set up sponsored messages', expect.any(String), expect.any(String)],
+      menu: { options: [{ default: false }, { default: false }] },
+    });
+  });
+
+  test('setup shows an error card when the state of the server cannot be read', async () => {
+    api.reply(setupApi({ status: 500 }));
+    const { interaction, recorded } = commandInteraction('discorads', 'setup', 'en');
+
+    await handleInteraction(client, interaction);
+
+    expect(shownCard(recorded.replies[0])).toMatchObject({ color: ERROR, menu: undefined });
   });
 
   test('setup offers at most the 25 topics a Discord menu can hold', async () => {
@@ -185,7 +241,9 @@ describe('the discorads command', () => {
       id: `tag_${index}`,
       name: `Topic ${index}`,
     }));
-    api.reply(() => ({ body: { data: many } }));
+    api.reply((request) =>
+      request.path.endsWith('/tags') ? { body: { data: many } } : { status: 404 },
+    );
     const { interaction, recorded } = commandInteraction('discorads', 'setup', 'en');
 
     await handleInteraction(client, interaction);
@@ -213,7 +271,9 @@ describe('the discorads command', () => {
   });
 
   test('setup shows an error card when DiscorAds lists no topic', async () => {
-    api.reply(() => ({ body: { data: [] } }));
+    api.reply((request) =>
+      request.path.endsWith('/tags') ? { body: { data: [] } } : { status: 404 },
+    );
     const { interaction, recorded } = commandInteraction('discorads', 'setup', 'en');
 
     await handleInteraction(client, interaction);

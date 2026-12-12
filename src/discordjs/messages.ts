@@ -14,6 +14,7 @@ export interface CommandMessages {
   footer: string;
   topicsPlaceholder: string;
   pickTopics: (language: string) => CardText;
+  alreadyOn: (language: string, topics: number, chosenLanguage: string) => CardText;
   enabled: (language: string, topics: number) => CardText;
   disabled: CardText;
   statusOn: (language: string, topics: number) => CardText;
@@ -38,6 +39,10 @@ export const COMMAND_MESSAGES: Record<CommandLocale, CommandMessages> = {
     pickTopics: (language) => ({
       title: 'Set up sponsored messages',
       body: `**Language:** ${language}\nPick the topics that describe this server. Sponsored messages are matched on them, never on your members.`,
+    }),
+    alreadyOn: (language, topics, chosenLanguage) => ({
+      title: 'Sponsored messages are already on',
+      body: `**Language:** ${language}\n**Topics picked:** ${topics}\nYour topics are selected below. Change them to update this server; its language will be set to ${chosenLanguage}.`,
     }),
     enabled: (language, topics) => ({
       title: 'Sponsored messages are on',
@@ -66,6 +71,10 @@ export const COMMAND_MESSAGES: Record<CommandLocale, CommandMessages> = {
     pickTopics: (language) => ({
       title: 'Configurer les messages sponsorisés',
       body: `**Langue :** ${language}\nChoisissez les thèmes qui décrivent ce serveur. Les messages sponsorisés sont choisis selon eux, jamais selon vos membres.`,
+    }),
+    alreadyOn: (language, topics, chosenLanguage) => ({
+      title: 'Les messages sponsorisés sont déjà activés',
+      body: `**Langue :** ${language}\n**Thèmes choisis :** ${topics}\nVos thèmes sont sélectionnés ci-dessous. Modifiez-les pour mettre ce serveur à jour ; sa langue deviendra ${chosenLanguage}.`,
     }),
     enabled: (language, topics) => ({
       title: 'Les messages sponsorisés sont activés',
