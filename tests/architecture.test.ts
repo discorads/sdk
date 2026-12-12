@@ -6,14 +6,20 @@ const SOURCE = resolve(import.meta.dirname, '../src');
 
 const ALLOWED: Readonly<Record<string, readonly string[]>> = {
   core: ['core/'],
-  resources: ['core/', 'resources/'],
-  discordjs: ['discordjs/', 'core/result.ts', 'index.ts'],
+  api: ['core/', 'api/'],
+  modules: ['core/', 'modules/'],
+  client: ['core/', 'api/', 'modules/', 'client/'],
+  discordjs: ['discordjs/', 'core/result/', 'index.ts'],
 };
 
 function sourceFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory() ? sourceFiles(join(directory, entry.name)) : [join(directory, entry.name)],
   );
+}
+
+function productionFiles(directory: string): string[] {
+  return sourceFiles(directory).filter((file) => !file.endsWith('.test.ts'));
 }
 
 function localImports(file: string): string[] {
@@ -25,7 +31,7 @@ function localImports(file: string): string[] {
 
 function forbiddenImports(layer: string): string[] {
   const allowed = ALLOWED[layer] ?? [];
-  return sourceFiles(join(SOURCE, layer)).flatMap((file) =>
+  return productionFiles(join(SOURCE, layer)).flatMap((file) =>
     localImports(file)
       .filter((target) => !allowed.some((prefix) => target.startsWith(prefix)))
       .map((target) => `${relative(SOURCE, file)} -> ${target}`),
@@ -33,15 +39,18 @@ function forbiddenImports(layer: string): string[] {
 }
 
 describe('the layers of the source', () => {
-  test('core depends on nothing but itself', () => {
-    expect(forbiddenImports('core')).toEqual([]);
+  test.each(Object.keys(ALLOWED))('%s only imports the layers it may', (layer) => {
+    expect(forbiddenImports(layer)).toEqual([]);
   });
 
-  test('resources depend on core only', () => {
-    expect(forbiddenImports('resources')).toEqual([]);
-  });
+  test('a module never imports another module', () => {
+    const crossing = productionFiles(join(SOURCE, 'modules')).flatMap((file) => {
+      const own = relative(SOURCE, file).split('/').slice(0, 2).join('/');
+      return localImports(file)
+        .filter((target) => target.startsWith('modules/') && !target.startsWith(`${own}/`))
+        .map((target) => `${relative(SOURCE, file)} -> ${target}`);
+    });
 
-  test('the discord.js adapter goes through the public entry and the result helpers', () => {
-    expect(forbiddenImports('discordjs')).toEqual([]);
+    expect(crossing).toEqual([]);
   });
 });

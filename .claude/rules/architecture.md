@@ -11,18 +11,21 @@ claire, sans surcouche.
 
 1. Lire `ARCHITECTURE.md` avant de créer ou de déplacer un fichier sous `src/`, et suivre sa section
    « Where a new file goes ».
-2. Respecter le tableau des imports : `core/` n'importe que `core/` ; `resources/` importe `core/` et
-   `resources/` ; `discordjs/` passe par l'entrée publique `index.ts` et `core/result.ts`.
-3. Dans `discordjs/command/` : le routage dans `handler.ts`, ce que fait une sous-commande dans
-   `actions.ts`, le rendu dans `views/`, les phrases dans `locales/`. Un fichier qui fait deux de ces
-   choses est à découper.
-4. `tests/architecture.test.ts` vérifie le tableau des imports : un échec se corrige en déplaçant le
-   code, jamais en élargissant la liste autorisée sans le dire à Nolan.
-5. Toute nouvelle couche ou tout nouveau dossier met `ARCHITECTURE.md` à jour dans le même commit.
+2. Nommer chaque fichier `<chose>.<rôle>.ts` (`interface`, `schema`, `service`, `client`, `cache`,
+   `test`) et le ranger dans le dossier de son module ; son test vit à côté de lui.
+3. Déclarer tout appel à l'API comme un `Endpoint` dans le `*.schema.ts` de son module, avec un schéma
+   d'entrée et un schéma de sortie. Jamais de chemin d'API ni de `fetch` ailleurs.
+4. Respecter le tableau des imports de `ARCHITECTURE.md`. Un module n'importe jamais un autre module :
+   ce qui en relie deux vit dans `client/`.
+5. Ce qui porte un état ou des dépendances est une classe qui les reçoit dans son constructeur ; les
+   données (interfaces, schémas, textes) restent des données.
+6. `tests/architecture.test.ts` vérifie les imports : un échec se corrige en déplaçant le code, jamais
+   en élargissant la liste autorisée sans le dire à Nolan.
+7. Toute nouvelle couche ou tout nouveau dossier met `ARCHITECTURE.md` à jour dans le même commit.
 
 ## Exemple
 
-- ❌ **Avant (incorrect)** : ajouter une sous-commande en écrivant son appel à l'API, son texte et sa
-  carte dans `handler.ts`.
-- ✅ **Après (correct)** : la branche dans `handler.ts`, l'action dans `actions.ts`, la carte dans
-  `views/command-cards.ts`, les phrases dans `locales/en.ts` et `locales/fr.ts`.
+- ❌ **Avant (incorrect)** : ajouter un appel en écrivant son chemin et son type de retour dans le
+  service, sans schéma.
+- ✅ **Après (correct)** : l'`Endpoint` et ses schémas dans `guild.schema.ts`, la méthode dans
+  `guild.service.ts`, le type dans `guild.interface.ts`, le test dans `guild.test.ts`.
