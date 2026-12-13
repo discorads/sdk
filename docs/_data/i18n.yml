@@ -33,13 +33,13 @@ en:
   explorer_ad: An ad
   explorer_cooldown: Cooldown
   explorer_nofill: No ad available
-  explorer_disabled: Server not enabled
+  explorer_disabled: Turned off on the server
   explorer_sandbox: Sandbox ad
   explorer_down: API unreachable
   explorer_ad_text: Post the message, then confirm where it went.
   explorer_cooldown_text: An ad was shown less than 30 minutes ago. Nothing to do.
   explorer_nofill_text: No advertiser matches this server right now. Nothing to do.
-  explorer_disabled_text: An administrator has to turn ads on first.
+  explorer_disabled_text: An administrator turned sponsored messages off on this server. Nothing to do.
   explorer_sandbox_text: A test key always gets a sample ad. Nothing is billed.
   explorer_down_text: Your bot keeps working. The SDK gave up after 2 seconds.
 fr:
@@ -77,12 +77,12 @@ fr:
   explorer_ad: Une pub
   explorer_cooldown: Délai en cours
   explorer_nofill: Aucune pub disponible
-  explorer_disabled: Serveur non activé
+  explorer_disabled: Désactivé sur le serveur
   explorer_sandbox: Pub de test
   explorer_down: API injoignable
   explorer_ad_text: Postez le message, puis confirmez où il se trouve.
   explorer_cooldown_text: Une pub a été affichée il y a moins de 30 minutes. Rien à faire.
   explorer_nofill_text: Aucun annonceur ne correspond à ce serveur pour l'instant. Rien à faire.
-  explorer_disabled_text: Un administrateur doit d'abord activer les pubs.
+  explorer_disabled_text: Un administrateur a désactivé les messages sponsorisés sur ce serveur. Rien à faire.
   explorer_sandbox_text: Une clé de test reçoit toujours une pub d'exemple. Rien n'est facturé.
   explorer_down_text: Votre bot continue de fonctionner. Le SDK a abandonné au bout de 2 secondes.

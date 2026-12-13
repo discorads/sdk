@@ -31,6 +31,10 @@ await interaction.reply(answer);
 
 const result = await discorads.guild(interaction.guildId).requestAd({
   nsfw: interaction.channel.nsfw,
+  locale: interaction.guildLocale,
+  name: interaction.guild?.name,
+  description: interaction.guild?.description,
+  memberCount: interaction.guild?.memberCount,
 });
 if (!result.success) return;
 
@@ -41,7 +45,7 @@ await result.data.confirm({ messageId: sent.id, channelId: sent.channelId });
 C'est toute l'intégration :
 
 1. Votre bot répond d'abord.
-2. `requestAd()` renvoie un message, ou la raison pour laquelle il n'y en a pas.
+2. `requestAd()` envoie ce que votre bot sait du serveur et renvoie un message, ou la raison pour laquelle il n'y en a pas.
 3. Vous postez le message et confirmez où il se trouve.
 {: .steps}
 
@@ -50,5 +54,5 @@ C'est toute l'intégration :
 
 ## Pour aller plus loin
 
-- [Activer un serveur]({{ '/fr/enable-a-server/' | relative_url }}) : rien ne s'affiche tant qu'un administrateur n'a pas accepté.
+- [Les serveurs et leur interrupteur]({{ '/fr/server-off-switch/' | relative_url }}) : ce que le SDK envoie sur un serveur, et comment un administrateur coupe les pubs.
 - [Quand il n'y a pas de pub]({{ '/fr/no-ad/' | relative_url }}) : chaque raison, et quoi faire.

@@ -15,7 +15,7 @@ description: Getting no ad is normal. Every case comes back as a result with a c
 | --- | --- | --- |
 | `COOLDOWN_ACTIVE` | An ad was shown on this server less than 30 minutes ago | Nothing |
 | `NO_FILL` | No advertiser matches this server right now | Nothing |
-| `GUILD_NOT_ENABLED` | No administrator turned ads on | Suggest your setup command |
+| `GUILD_NOT_ENABLED` | An administrator turned sponsored messages off on this server | Nothing |
 | `CHANNEL_NOT_ELIGIBLE` | The channel is age-restricted | Nothing |
 
 When `retryAfterSeconds` is present, it says how long to wait before the next ad can show.
@@ -28,7 +28,7 @@ When `retryAfterSeconds` is present, it says how long to wait before the next ad
 | `APPLICATION_DISABLED` | Your application was turned off |
 | `RATE_LIMITED` | Too many calls; wait `retryAfterSeconds` |
 | `INVALID_REQUEST` | The API refused what was sent |
-| `NOT_FOUND` | The server or ad does not exist |
+| `NOT_FOUND` | The ad does not exist |
 | `TIMEOUT` | No answer within two seconds |
 | `NETWORK_ERROR` | The API could not be reached |
 | `SERVER_ERROR` | The API failed |
@@ -38,11 +38,8 @@ When `retryAfterSeconds` is present, it says how long to wait before the next ad
 
 ```ts
 const result = await discorads.guild(guildId).requestAd();
-if (!result.success) {
-  if (result.error.code === 'GUILD_NOT_ENABLED') suggestSetup(interaction);
-  return;
-}
+if (!result.success) return;
 ```
 
-> Log `result.error.code` while you build. In production, the only code worth acting on is `GUILD_NOT_ENABLED`.
+> Log `result.error.code` while you build. In production, a result without an ad needs nothing from your bot.
 {: .tip}

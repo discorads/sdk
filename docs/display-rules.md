@@ -7,7 +7,7 @@ description: Five rules keep ads fair for members. The SDK and the API enforce m
 
 ## The rules
 
-1. **Opt-in only.** A server gets ads only after one of its administrators turned them on.
+1. **Off when a server says so.** A server administrator can turn sponsored messages off at any time, and back on.
 2. **Always labelled.** Every ad carries the mention **Sponsored**, or **Sponsorisé** on French-speaking servers.
 3. **After your reply, never inside it.** The ad is its own message, posted once your bot has answered.
 4. **Never in private messages, never in age-restricted channels.**
@@ -18,7 +18,7 @@ description: Five rules keep ads fair for members. The SDK and the API enforce m
 
 | Rule | Enforced by |
 | --- | --- |
-| Opt-in | The API |
+| Off switch | The API |
 | Label | The API, inside the message |
 | Separate message | You |
 | No private messages | You: only call `requestAd()` for a server |
@@ -27,7 +27,7 @@ description: Five rules keep ads fair for members. The SDK and the API enforce m
 
 ## No member data
 
-The SDK sends the server identifier and nothing about the people in it: no user identifier, no message content, no member list.
+The SDK sends the server identifier, its locale, name, description and member count, and nothing about the people in it: no user identifier, no message content, no member list.
 
 > An application that edits the label away or posts ads in private messages is turned off.
 {: .danger}
