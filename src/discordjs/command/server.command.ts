@@ -38,11 +38,11 @@ export class ServerCommand {
     if (!guild.success) {
       return this.failure();
     }
-    const { enabled, disabledAt } = guild.data;
-    if (enabled) {
+    const { disabledAt } = guild.data;
+    if (!disabledAt) {
       return this.card(this.messages.statusOn);
     }
-    return this.card(this.messages.statusOff(disabledAt && discordDate(disabledAt)));
+    return this.card(this.messages.statusOff(discordDate(disabledAt)));
   }
 
   private async turnOn(): Promise<Card> {

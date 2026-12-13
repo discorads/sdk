@@ -9,7 +9,7 @@ export const en: CommandMessages = {
   },
   statusOff: (since) => ({
     title: 'Sponsored messages are off',
-    body: `${since ? `Turned off on ${since}. ` : ''}Run \`/discorads enable\` to turn them back on.`,
+    body: `Turned off on ${since}. Run \`/discorads enable\` to turn them back on.`,
   }),
   enabled: {
     title: 'Sponsored messages are back on',

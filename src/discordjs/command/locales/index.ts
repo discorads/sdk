@@ -14,7 +14,7 @@ export interface CardText {
 export interface CommandMessages {
   footer: string;
   statusOn: CardText;
-  statusOff: (since: string | null) => CardText;
+  statusOff: (since: string) => CardText;
   enabled: CardText;
   disabled: CardText;
   failed: CardText;

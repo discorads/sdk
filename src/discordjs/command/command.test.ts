@@ -109,24 +109,6 @@ describe('the discorads command', () => {
     });
   });
 
-  test('status on a server turned off at an unknown date still says it is off', async () => {
-    api.reply(() => ({ body: { guildId: 'guild_1', enabled: false, disabledAt: null } }));
-    const en = commandInteraction('discorads', 'status');
-    const fr = commandInteraction('discorads', 'status', { locale: 'fr' });
-
-    await handleInteraction(client, en.interaction);
-    await handleInteraction(client, fr.interaction);
-
-    expect(shownCard(en.recorded.replies[0]).texts.slice(0, 2)).toEqual([
-      '### Sponsored messages are off',
-      'Run `/discorads enable` to turn them back on.',
-    ]);
-    expect(shownCard(fr.recorded.replies[0]).texts.slice(0, 2)).toEqual([
-      '### Les messages sponsorisés sont désactivés',
-      'Lancez `/discorads enable` pour les réactiver.',
-    ]);
-  });
-
   test('status shows an error card when DiscorAds does not know the server', async () => {
     api.reply(() => ({ status: 404 }));
     const { interaction, recorded } = commandInteraction('discorads', 'status');

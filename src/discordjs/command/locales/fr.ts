@@ -9,7 +9,7 @@ export const fr: CommandMessages = {
   },
   statusOff: (since) => ({
     title: 'Les messages sponsorisés sont désactivés',
-    body: `${since ? `Désactivés le ${since}. ` : ''}Lancez \`/discorads enable\` pour les réactiver.`,
+    body: `Désactivés le ${since}. Lancez \`/discorads enable\` pour les réactiver.`,
   }),
   enabled: {
     title: 'Les messages sponsorisés sont réactivés',
