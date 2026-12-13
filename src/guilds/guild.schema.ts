@@ -2,19 +2,11 @@ import { endpoint } from '../core/http.client.js';
 import type { NoAdReason, Result } from '../core/result.js';
 import { type Infer, type Schema, schema } from '../core/schema.js';
 
-/** Languages an audience can be declared in. */
-export type GuildLanguage = 'en' | 'fr' | 'es' | 'de' | 'it';
-
-/** What an administrator declares when turning ads on for a server. */
-export interface GuildSettings {
-  language: GuildLanguage;
-  tagIds: string[];
-}
-
-/** The ad settings of a server as DiscorAds stores them. */
-export interface Guild extends GuildSettings {
+/** Whether sponsored messages are on for a server, and since when they are off. */
+export interface Guild {
   guildId: string;
   enabled: boolean;
+  disabledAt: string | null;
 }
 
 /** What the bot knows about a server, sent with each ad request so DiscorAds can recognise it. */
@@ -55,18 +47,10 @@ export const GUILD_CONTEXT_MAX_LENGTHS = { locale: 16, name: 100, description: 1
 
 const GUILD_PATH = '/sdk/v1/guilds/:guildId';
 
-const languageSchema = schema.oneOf<GuildLanguage>(['en', 'fr', 'es', 'de', 'it']);
-
-const guildSettingsSchema: Schema<GuildSettings> = schema.object({
-  language: languageSchema,
-  tagIds: schema.array(schema.string()),
-});
-
 const guildSchema: Schema<Guild> = schema.object({
   guildId: schema.string(),
   enabled: schema.boolean(),
-  language: languageSchema,
-  tagIds: schema.array(schema.string()),
+  disabledAt: schema.nullable(schema.string()),
 });
 
 const guildContextSchema: Schema<GuildContext> = schema.object({
@@ -104,12 +88,12 @@ const adAnswerSchema = schema.object({
 /** The answer to an ad request: an ad, or the reason there is none, and how long to wait. */
 export type AdAnswer = Infer<typeof adAnswerSchema>;
 
-/** The endpoints of one server: its ad settings, and its ads. */
+/** The endpoints of one server: its on and off switch, and its ads. */
 export const guildEndpoints = {
   enable: endpoint({
     method: 'PUT',
     path: GUILD_PATH,
-    input: guildSettingsSchema,
+    input: schema.nothing(),
     output: guildSchema,
     retry: true,
   }),

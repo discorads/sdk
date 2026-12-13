@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { type ApiServer, startApiServer } from '../../tests/support/api-server.js';
 import { AD } from '../../tests/support/fixtures.js';
-import { DiscorAdsClient, type GuildSettings } from '../index.js';
+import { DiscorAdsClient } from '../index.js';
 
 let api: ApiServer;
 let client: DiscorAdsClient;
@@ -16,53 +16,65 @@ afterEach(async () => {
   await api.close();
 });
 
-describe('turning ads on and off', () => {
-  test('sends the settings the administrator chose', async () => {
-    const guild = { guildId: 'guild_1', enabled: true, language: 'fr', tagIds: ['tag_1'] };
+describe('turning sponsored messages off and back on', () => {
+  test('turns them back on without sending anything', async () => {
+    const guild = { guildId: 'guild_1', enabled: true, disabledAt: null };
     api.reply(() => ({ body: guild }));
 
-    const result = await client.guild('guild_1').enable({ language: 'fr', tagIds: ['tag_1'] });
+    const result = await client.guild('guild_1').enable();
 
     expect(result).toEqual({ success: true, data: guild });
-    expect(api.requests[0]).toMatchObject({
-      method: 'PUT',
-      path: '/sdk/v1/guilds/guild_1',
-      body: { language: 'fr', tagIds: ['tag_1'] },
-    });
+    expect(api.requests).toEqual([
+      {
+        method: 'PUT',
+        path: '/sdk/v1/guilds/guild_1',
+        authorization: 'Bearer da_test_key',
+        body: undefined,
+      },
+    ]);
   });
 
-  test('asks for an ad right after the server is enabled', async () => {
+  test('asks for an ad right after the server is turned back on', async () => {
     const guild = client.guild('guild_1');
     api.reply(() => ({ body: { ad: null, reason: 'GUILD_NOT_ENABLED', retryAfterSeconds: 3600 } }));
     await guild.requestAd();
     api.reply((request) =>
       request.method === 'PUT'
-        ? { body: { guildId: 'guild_1', enabled: true, language: 'en', tagIds: [] } }
+        ? { body: { guildId: 'guild_1', enabled: true, disabledAt: null } }
         : { body: { ad: AD } },
     );
 
-    await guild.enable({ language: 'en', tagIds: [] });
+    await guild.enable();
     const result = await guild.requestAd();
 
     expect(result.success).toBe(true);
   });
 
-  test('refuses settings the API would not take, without calling it', async () => {
-    const settings = { language: 'xx', tagIds: ['tag_1'] } as unknown as GuildSettings;
-
-    const result = await client.guild('guild_1').enable(settings);
-
-    expect(result).toMatchObject({ success: false, error: { code: 'INVALID_REQUEST' } });
-    expect(api.requests).toEqual([]);
-  });
-
-  test('turns ads off', async () => {
+  test('turns them off', async () => {
     api.reply(() => ({ status: 204 }));
 
     const result = await client.guild('guild_1').disable();
 
     expect(result.success).toBe(true);
     expect(api.requests[0]).toMatchObject({ method: 'DELETE', path: '/sdk/v1/guilds/guild_1' });
+  });
+
+  test('tells since when they are off', async () => {
+    const guild = { guildId: 'guild_1', enabled: false, disabledAt: '2026-12-01T10:00:00.000Z' };
+    api.reply(() => ({ body: guild }));
+
+    const result = await client.guild('guild_1').get();
+
+    expect(result).toEqual({ success: true, data: guild });
+    expect(api.requests[0]).toMatchObject({ method: 'GET', path: '/sdk/v1/guilds/guild_1' });
+  });
+
+  test('rejects a state the API describes without its date', async () => {
+    api.reply(() => ({ body: { guildId: 'guild_1', enabled: false } }));
+
+    const result = await client.guild('guild_1').get();
+
+    expect(result).toMatchObject({ success: false, error: { code: 'INVALID_RESPONSE' } });
   });
 
   test('escapes the server identifier in the address', async () => {

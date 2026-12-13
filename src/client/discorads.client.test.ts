@@ -31,14 +31,3 @@ describe('reading the application', () => {
     });
   });
 });
-
-describe('listing the topics', () => {
-  test('lists the topics', async () => {
-    api.reply(() => ({ body: { data: [{ id: 'tag_1', name: 'Gaming' }] } }));
-
-    expect(await client.tags()).toEqual({
-      success: true,
-      data: [{ id: 'tag_1', name: 'Gaming' }],
-    });
-  });
-});

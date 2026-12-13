@@ -6,7 +6,6 @@ import {
   GUILD_CONTEXT_MAX_LENGTHS,
   type Guild,
   type GuildContext,
-  type GuildSettings,
   guildEndpoints,
   type RequestAdOptions,
 } from './guild.schema.js';
@@ -14,7 +13,7 @@ import {
 const NO_AD_MESSAGES: Readonly<Record<NoAdReason, string>> = {
   COOLDOWN_ACTIVE: 'An ad was shown on this server recently.',
   NO_FILL: 'No ad is available for this server right now.',
-  GUILD_NOT_ENABLED: 'An administrator has not turned ads on for this server.',
+  GUILD_NOT_ENABLED: 'An administrator turned sponsored messages off on this server.',
   CHANNEL_NOT_ELIGIBLE: 'Ads are never shown in age-restricted channels.',
 };
 
@@ -37,7 +36,7 @@ interface Wait {
   until: number;
 }
 
-/** One Discord server: its ad settings, and its ads within the wait the API sets. */
+/** One Discord server: its on and off switch, and its ads within the wait the API sets. */
 export class GuildClient {
   private readonly params: { guildId: string };
   private wait: Wait | undefined;
@@ -49,11 +48,11 @@ export class GuildClient {
     this.params = { guildId };
   }
 
-  /** Turns ads on for the server, or updates its settings. Safe to call again. */
-  async enable(settings: GuildSettings): Promise<Result<Guild>> {
+  /** Turns sponsored messages back on for the server. Safe to call again. */
+  async enable(): Promise<Result<Guild>> {
     const result = await this.http.call(guildEndpoints.enable, {
       params: this.params,
-      body: settings,
+      body: undefined,
     });
     if (result.success) {
       this.wait = undefined;
@@ -61,12 +60,12 @@ export class GuildClient {
     return result;
   }
 
-  /** Reads the ad settings of the server. */
+  /** Tells whether sponsored messages are on for the server. */
   get(): Promise<Result<Guild>> {
     return this.http.call(guildEndpoints.read, { params: this.params, body: undefined });
   }
 
-  /** Turns ads off for the server. */
+  /** Turns sponsored messages off for the server. Safe to call again. */
   disable(): Promise<Result<void>> {
     return this.http.call(guildEndpoints.disable, { params: this.params, body: undefined });
   }

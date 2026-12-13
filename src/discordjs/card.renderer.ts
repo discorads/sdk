@@ -1,9 +1,4 @@
-import type {
-  APIComponentInContainer,
-  APIMessageTopLevelComponent,
-  InteractionReplyOptions,
-  InteractionUpdateOptions,
-} from 'discord.js';
+import type { APIMessageTopLevelComponent, InteractionReplyOptions } from 'discord.js';
 
 const CONTAINER = 17;
 const SECTION = 9;
@@ -16,13 +11,12 @@ const BRAND_COLOR = 0x815cf0;
 const ERROR_COLOR = 0xca2121;
 const LOGO_URL = 'https://discorads.com/img/icon.png';
 
-/** What a DiscorAds card says, and the controls it carries. */
+/** What a DiscorAds card says, and whether it reports a failure. */
 export interface Card {
   title: string;
   body: string;
   footer: string;
   failed?: boolean;
-  controls?: APIComponentInContainer[];
 }
 
 function components(card: Card): APIMessageTopLevelComponent[] {
@@ -39,7 +33,6 @@ function components(card: Card): APIMessageTopLevelComponent[] {
           ],
           accessory: { type: THUMBNAIL, media: { url: LOGO_URL }, description: 'DiscorAds' },
         },
-        ...(card.controls ?? []),
         { type: SEPARATOR },
         { type: TEXT, content: `-# ${card.footer}` },
       ],
@@ -50,9 +43,4 @@ function components(card: Card): APIMessageTopLevelComponent[] {
 /** Builds a private reply that shows a card as a Components V2 message. */
 export function cardReply(card: Card): InteractionReplyOptions {
   return { flags: EPHEMERAL | COMPONENTS_V2, components: components(card) };
-}
-
-/** Builds the replacement of a card already on screen. */
-export function cardUpdate(card: Card): InteractionUpdateOptions {
-  return { flags: COMPONENTS_V2, components: components(card) };
 }

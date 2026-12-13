@@ -1,7 +1,7 @@
-import { ok, type Result } from '../core/result.js';
+import type { Result } from '../core/result.js';
 import { GuildClient } from '../guilds/guild.client.js';
 import { BackendClient } from './backend.client.js';
-import { type Application, discoradsEndpoints, type Tag } from './discorads.schema.js';
+import { type Application, discoradsEndpoints } from './discorads.schema.js';
 
 const DEFAULT_BASE_URL = 'https://api.discorads.com';
 const DEFAULT_TIMEOUT_MS = 2000;
@@ -42,14 +42,5 @@ export class DiscorAdsClient {
   /** Checks the API key and tells which application and mode it belongs to. */
   me(): Promise<Result<Application>> {
     return this.backend.call(discoradsEndpoints.me, { params: {}, body: undefined });
-  }
-
-  /** Lists the topics an administrator can pick when turning ads on. */
-  async tags(): Promise<Result<Tag[]>> {
-    const result = await this.backend.call(discoradsEndpoints.tags, {
-      params: {},
-      body: undefined,
-    });
-    return result.success ? ok(result.data.data) : result;
   }
 }
