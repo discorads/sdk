@@ -1,15 +1,6 @@
 import type { InteractionReplyOptions, RepliableInteraction } from 'discord.js';
-import type { DiscorAdsClient } from '../client.js';
-import { fail, ok, type Result } from '../result.js';
-import type { AdDelivery, AdMessage } from '../types.js';
-
-function describe(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
-function discordPayload(message: AdMessage): InteractionReplyOptions {
-  return message as unknown as InteractionReplyOptions;
-}
+import { fail, failFrom, ok } from '../core/result.js';
+import type { AdDelivery, DiscorAdsClient, Result } from '../index.js';
 
 function isAgeRestricted(interaction: RepliableInteraction): boolean {
   const channel = interaction.channel;
@@ -33,10 +24,10 @@ export async function sendAd(
   const ad = requested.data;
   let delivery: AdDelivery;
   try {
-    const sent = await interaction.followUp(discordPayload(ad.message));
+    const sent = await interaction.followUp(ad.message as unknown as InteractionReplyOptions);
     delivery = { messageId: sent.id, channelId: sent.channelId };
   } catch (error) {
-    return fail('DELIVERY_FAILED', `Discord refused the sponsored message: ${describe(error)}`);
+    return failFrom('DELIVERY_FAILED', 'Discord refused the sponsored message', error);
   }
   const confirmed = await ad.confirm(delivery);
   return confirmed.success ? ok(delivery) : confirmed;

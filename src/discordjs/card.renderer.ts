@@ -25,7 +25,7 @@ export interface Card {
   controls?: APIComponentInContainer[];
 }
 
-function cardComponents(card: Card): APIMessageTopLevelComponent[] {
+function components(card: Card): APIMessageTopLevelComponent[] {
   return [
     {
       type: CONTAINER,
@@ -47,12 +47,12 @@ function cardComponents(card: Card): APIMessageTopLevelComponent[] {
   ];
 }
 
-/** Builds a private reply that shows a DiscorAds card. */
+/** Builds a private reply that shows a card as a Components V2 message. */
 export function cardReply(card: Card): InteractionReplyOptions {
-  return { flags: EPHEMERAL | COMPONENTS_V2, components: cardComponents(card) };
+  return { flags: EPHEMERAL | COMPONENTS_V2, components: components(card) };
 }
 
-/** Builds the replacement of a DiscorAds card already on screen. */
+/** Builds the replacement of a card already on screen. */
 export function cardUpdate(card: Card): InteractionUpdateOptions {
-  return { flags: COMPONENTS_V2, components: cardComponents(card) };
+  return { flags: COMPONENTS_V2, components: components(card) };
 }

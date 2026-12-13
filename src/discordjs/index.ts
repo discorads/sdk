@@ -1,2 +1,3 @@
-export { discoradsCommand, handleInteraction } from './command.js';
-export { sendAd } from './send-ad.js';
+export { sendAd } from './ad.sender.js';
+export { discoradsCommand } from './command/command.definition.js';
+export { handleInteraction } from './command/command.handler.js';
