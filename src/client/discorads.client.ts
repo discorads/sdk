@@ -1,12 +1,7 @@
-import { BackendClient } from '../api/backend.client.js';
-import type { Result } from '../core/result/result.js';
-import { AdService } from '../modules/ads/ad.service.js';
-import type { Application } from '../modules/applications/application.interface.js';
-import { ApplicationService } from '../modules/applications/application.service.js';
-import { GuildService } from '../modules/guilds/guild.service.js';
-import type { Tag } from '../modules/tags/tag.interface.js';
-import { TagService } from '../modules/tags/tag.service.js';
-import { GuildClient } from './guild.client.js';
+import { ok, type Result } from '../core/result.js';
+import { GuildClient } from '../guilds/guild.client.js';
+import { BackendClient } from './backend.client.js';
+import { type Application, discoradsEndpoints, type Tag } from './discorads.schema.js';
 
 const DEFAULT_BASE_URL = 'https://api.discorads.com';
 const DEFAULT_TIMEOUT_MS = 2000;
@@ -19,38 +14,42 @@ export interface DiscorAdsClientOptions {
   fetch?: typeof fetch;
 }
 
-/** Entry point of the SDK. Its calls never throw: they return a result. */
+/** Entry point of the SDK, holding one client per server. Its calls never throw. */
 export class DiscorAdsClient {
-  private readonly applications: ApplicationService;
-  private readonly topics: TagService;
-  private readonly guilds: GuildService;
-  private readonly ads: AdService;
+  private readonly backend: BackendClient;
+  private readonly guilds = new Map<string, GuildClient>();
 
   constructor(options: DiscorAdsClientOptions) {
-    const backend = new BackendClient({
+    this.backend = new BackendClient({
       apiKey: options.apiKey,
       baseUrl: (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, ''),
       timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
       fetch: options.fetch ?? fetch,
     });
-    this.applications = new ApplicationService(backend);
-    this.topics = new TagService(backend);
-    this.guilds = new GuildService(backend);
-    this.ads = new AdService(backend);
   }
 
-  /** Scopes the ad operations to one Discord server. */
+  /** The operations of one Discord server; the same server always gets the same client. */
   guild(guildId: string): GuildClient {
-    return new GuildClient(guildId, this.guilds, this.ads);
+    const known = this.guilds.get(guildId);
+    if (known) {
+      return known;
+    }
+    const guild = new GuildClient(this.backend, guildId);
+    this.guilds.set(guildId, guild);
+    return guild;
   }
 
   /** Checks the API key and tells which application and mode it belongs to. */
   me(): Promise<Result<Application>> {
-    return this.applications.read();
+    return this.backend.call(discoradsEndpoints.me, { params: {}, body: undefined });
   }
 
   /** Lists the topics an administrator can pick when turning ads on. */
-  tags(): Promise<Result<Tag[]>> {
-    return this.topics.list();
+  async tags(): Promise<Result<Tag[]>> {
+    const result = await this.backend.call(discoradsEndpoints.tags, {
+      params: {},
+      body: undefined,
+    });
+    return result.success ? ok(result.data.data) : result;
   }
 }

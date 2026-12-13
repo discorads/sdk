@@ -38,3 +38,8 @@ export function fail(code: ErrorCode, message: string, retryAfterSeconds?: numbe
   }
   return { success: false, error: { code, message, retryAfterSeconds } };
 }
+
+/** Builds a failed result from something that was thrown, keeping its message. */
+export function failFrom(code: ErrorCode, what: string, error: unknown): Result<never> {
+  return fail(code, `${what}: ${error instanceof Error ? error.message : String(error)}`);
+}

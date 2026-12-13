@@ -1,31 +1,35 @@
-# RULE : Architecture — chaque fichier dans sa couche
+# RULE : Architecture — un dossier par domaine, une classe seulement quand elle porte un état
 
 ## Contexte
 
 Le 2026-12-12, l'aide discord.js a grossi dans un seul fichier de 230 lignes (`src/discordjs/command.ts`)
 qui mélangeait la définition de la commande, le routage, les appels à DiscorAds et le rendu des
 cartes, pendant que le cœur du SDK restait à plat dans `src/`. Nolan a demandé une architecture
-claire, sans surcouche.
+claire, sans surcouche. Le découpage qui a suivi (quatre fichiers par module, des services d'une
+seule méthode, trois objets pour un même serveur) était trop fin : il a été allégé le 2026-12-13.
 
 ## Règle à appliquer
 
 1. Lire `ARCHITECTURE.md` avant de créer ou de déplacer un fichier sous `src/`, et suivre sa section
    « Where a new file goes ».
-2. Nommer chaque fichier `<chose>.<rôle>.ts` (`interface`, `schema`, `service`, `client`, `cache`,
-   `test`) et le ranger dans le dossier de son module ; son test vit à côté de lui.
-3. Déclarer tout appel à l'API comme un `Endpoint` dans le `*.schema.ts` de son module, avec un schéma
-   d'entrée et un schéma de sortie. Jamais de chemin d'API ni de `fetch` ailleurs.
-4. Respecter le tableau des imports de `ARCHITECTURE.md`. Un module n'importe jamais un autre module :
-   ce qui en relie deux vit dans `client/`.
-5. Ce qui porte un état ou des dépendances est une classe qui les reçoit dans son constructeur ; les
-   données (interfaces, schémas, textes) restent des données.
+2. Un dossier par domaine (`core`, `client`, `guilds`, `discordjs`). Nommer chaque fichier
+   `<chose>.<rôle>.ts` d'après ce qu'il contient ; son test vit à côté de lui.
+3. Déclarer tout appel à l'API avec `endpoint()` dans le `*.schema.ts` de son domaine, avec un schéma
+   d'entrée et un schéma de sortie, à côté des types qu'il décrit. Jamais de chemin d'API ni de
+   `fetch` ailleurs. Pas de fichier à part pour quelques types : ils vivent avec leur schéma.
+4. Respecter le tableau des imports de `ARCHITECTURE.md` ; chaque dossier de `src/` y a sa ligne.
+5. Une classe n'existe que si elle porte un état ou des dépendances servant à plusieurs méthodes.
+   Une classe d'une seule méthode, ou sans état, devient une fonction ; les données (types,
+   schémas, textes) restent des données. Les objets s'emboîtent par composition
+   (`DiscorAdsClient` → `GuildClient` → `HttpClient`) ou par héritage quand il retire du code
+   (`BackendClient` étend `HttpClient`).
 6. `tests/architecture.test.ts` vérifie les imports : un échec se corrige en déplaçant le code, jamais
    en élargissant la liste autorisée sans le dire à Nolan.
 7. Toute nouvelle couche ou tout nouveau dossier met `ARCHITECTURE.md` à jour dans le même commit.
 
 ## Exemple
 
-- ❌ **Avant (incorrect)** : ajouter un appel en écrivant son chemin et son type de retour dans le
-  service, sans schéma.
-- ✅ **Après (correct)** : l'`Endpoint` et ses schémas dans `guild.schema.ts`, la méthode dans
-  `guild.service.ts`, le type dans `guild.interface.ts`, le test dans `guild.test.ts`.
+- ❌ **Avant (incorrect)** : `tag.interface.ts` de cinq lignes, `tag.schema.ts`, et un `TagService`
+  dont la seule méthode appelle un endpoint, branché dans `DiscorAdsClient`.
+- ✅ **Après (correct)** : `Tag`, son schéma et l'endpoint `tags` dans `discorads.schema.ts`, la
+  méthode `tags()` dans `DiscorAdsClient`, le test dans `discorads.client.test.ts`.

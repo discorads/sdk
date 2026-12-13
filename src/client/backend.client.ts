@@ -1,5 +1,5 @@
-import { HttpClient, type HttpClientOptions } from '../core/http/http.client.js';
-import { fail, ok, type Result } from '../core/result/result.js';
+import { HttpClient, type HttpClientOptions } from '../core/http.client.js';
+import { fail, ok, type Result } from '../core/result.js';
 
 /** Settings of the client of the DiscorAds backend. */
 export interface BackendClientOptions extends HttpClientOptions {

@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { type ApiServer, startApiServer } from '../../../tests/support/api-server.js';
-import { answeredInteraction } from '../../../tests/support/discord-interactions.js';
-import { AD } from '../../../tests/support/fixtures.js';
-import { DiscorAdsClient } from '../../index.js';
-import { sendAd } from '../index.js';
+import { type ApiServer, startApiServer } from '../../tests/support/api-server.js';
+import { answeredInteraction } from '../../tests/support/discord-interactions.js';
+import { AD } from '../../tests/support/fixtures.js';
+import { DiscorAdsClient } from '../index.js';
+import { sendAd } from './index.js';
 
 let api: ApiServer;
 let client: DiscorAdsClient;

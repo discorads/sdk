@@ -6,10 +6,9 @@ const SOURCE = resolve(import.meta.dirname, '../src');
 
 const ALLOWED: Readonly<Record<string, readonly string[]>> = {
   core: ['core/'],
-  api: ['core/', 'api/'],
-  modules: ['core/', 'modules/'],
-  client: ['core/', 'api/', 'modules/', 'client/'],
-  discordjs: ['discordjs/', 'core/result/', 'index.ts'],
+  guilds: ['core/', 'guilds/'],
+  client: ['core/', 'guilds/', 'client/'],
+  discordjs: ['discordjs/', 'core/result.ts', 'index.ts'],
 };
 
 function sourceFiles(directory: string): string[] {
@@ -43,14 +42,11 @@ describe('the layers of the source', () => {
     expect(forbiddenImports(layer)).toEqual([]);
   });
 
-  test('a module never imports another module', () => {
-    const crossing = productionFiles(join(SOURCE, 'modules')).flatMap((file) => {
-      const own = relative(SOURCE, file).split('/').slice(0, 2).join('/');
-      return localImports(file)
-        .filter((target) => target.startsWith('modules/') && !target.startsWith(`${own}/`))
-        .map((target) => `${relative(SOURCE, file)} -> ${target}`);
-    });
+  test('every folder of the source is a layer of the table', () => {
+    const folders = readdirSync(SOURCE, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name);
 
-    expect(crossing).toEqual([]);
+    expect(folders.sort()).toEqual(Object.keys(ALLOWED).sort());
   });
 });
