@@ -74,6 +74,60 @@ describe('turning ads on and off', () => {
   });
 });
 
+describe('describing the server with an ad request', () => {
+  test('sends what the bot knows about the server', async () => {
+    api.reply(() => ({ body: { ad: AD } }));
+
+    await client.guild('guild_1').requestAd({
+      locale: 'fr',
+      name: 'Quiz Night',
+      description: null,
+      memberCount: 1234,
+    });
+
+    expect(api.requests[0]?.body).toEqual({
+      locale: 'fr',
+      name: 'Quiz Night',
+      description: null,
+      memberCount: 1234,
+    });
+  });
+
+  test('sends only the server context, never the options of the request', async () => {
+    api.reply(() => ({ body: { ad: AD } }));
+    const options = { nsfw: false, name: 'Quiz Night', channelId: 'channel_1' };
+
+    await client.guild('guild_1').requestAd(options);
+
+    expect(api.requests[0]?.body).toEqual({ name: 'Quiz Night' });
+  });
+
+  test('cuts texts longer than the API takes instead of failing', async () => {
+    api.reply(() => ({ body: { ad: AD } }));
+
+    const result = await client.guild('guild_1').requestAd({
+      locale: 'x'.repeat(20),
+      name: 'n'.repeat(150),
+      description: 'd'.repeat(1200),
+    });
+
+    expect(result.success).toBe(true);
+    expect(api.requests[0]?.body).toEqual({
+      locale: 'x'.repeat(16),
+      name: 'n'.repeat(100),
+      description: 'd'.repeat(1000),
+    });
+  });
+
+  test('never cuts a character in half', async () => {
+    api.reply(() => ({ body: { ad: AD } }));
+
+    await client.guild('guild_1').requestAd({ name: `${'n'.repeat(99)}🎮 Arcade` });
+
+    expect(api.requests[0]?.body).toEqual({ name: 'n'.repeat(99) });
+  });
+});
+
 describe('requesting an ad', () => {
   test('returns the message to post and sends the API key', async () => {
     api.reply(() => ({ body: { ad: AD, retryAfterSeconds: 1800 } }));

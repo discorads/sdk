@@ -7,6 +7,7 @@ export type {
   AdDelivery,
   AdMessage,
   Guild,
+  GuildContext,
   GuildLanguage,
   GuildSettings,
   RequestAdOptions,

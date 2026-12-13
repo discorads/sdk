@@ -17,6 +17,14 @@ export interface Guild extends GuildSettings {
   enabled: boolean;
 }
 
+/** What the bot knows about a server, sent with each ad request so DiscorAds can recognise it. */
+export interface GuildContext {
+  locale?: string | undefined;
+  name?: string | undefined;
+  description?: string | null | undefined;
+  memberCount?: number | undefined;
+}
+
 /** A Discord message payload, ready to pass to a send or follow-up call. */
 export interface AdMessage {
   embeds: Record<string, unknown>[];
@@ -37,10 +45,13 @@ export interface Ad {
   confirm(delivery: AdDelivery): Promise<Result<void>>;
 }
 
-/** Options of a single ad request. */
-export interface RequestAdOptions {
+/** Options of a single ad request: the server context, and whether the channel is age-restricted. */
+export interface RequestAdOptions extends GuildContext {
   nsfw?: boolean;
 }
+
+/** The longest text the API takes for each field of the server context. */
+export const GUILD_CONTEXT_MAX_LENGTHS = { locale: 16, name: 100, description: 1000 } as const;
 
 const GUILD_PATH = '/sdk/v1/guilds/:guildId';
 
@@ -56,6 +67,13 @@ const guildSchema: Schema<Guild> = schema.object({
   enabled: schema.boolean(),
   language: languageSchema,
   tagIds: schema.array(schema.string()),
+});
+
+const guildContextSchema: Schema<GuildContext> = schema.object({
+  locale: schema.optional(schema.string()),
+  name: schema.optional(schema.string()),
+  description: schema.optional(schema.nullable(schema.string())),
+  memberCount: schema.optional(schema.number()),
 });
 
 const adMessageSchema: Schema<AdMessage> = schema.object({
@@ -112,7 +130,7 @@ export const guildEndpoints = {
   requestAd: endpoint({
     method: 'POST',
     path: `${GUILD_PATH}/ads`,
-    input: schema.record(),
+    input: guildContextSchema,
     output: adAnswerSchema,
     retry: false,
   }),
