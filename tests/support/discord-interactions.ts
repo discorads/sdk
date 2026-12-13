@@ -11,13 +11,28 @@ export interface Recorded {
   updates: unknown[];
 }
 
+/** The server as discord.js holds it in its cache. */
+export interface CachedGuild {
+  name: string;
+  description: string | null;
+  memberCount: number;
+}
+
 /** How a fake interaction differs from a member using a bot in a server text channel. */
 export interface InteractionShape {
   guildId?: string | null;
+  guild?: CachedGuild | null;
+  guildLocale?: string;
   nsfw?: boolean;
   locale?: string;
   refuse?: boolean;
 }
+
+const GUILD: CachedGuild = {
+  name: 'Quiz Night',
+  description: 'Trivia every Friday',
+  memberCount: 1234,
+};
 
 function base(shape: InteractionShape, recorded: Recorded) {
   const guildId = shape.guildId === undefined ? 'guild_1' : shape.guildId;
@@ -30,6 +45,8 @@ function base(shape: InteractionShape, recorded: Recorded) {
   };
   return {
     guildId,
+    guild: shape.guild === undefined ? GUILD : shape.guild,
+    guildLocale: shape.guildLocale ?? 'fr',
     locale: shape.locale ?? 'en-US',
     channel: { nsfw: shape.nsfw ?? false },
     inGuild: () => guildId !== null,
