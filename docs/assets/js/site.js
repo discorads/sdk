@@ -31,7 +31,7 @@ const RESULT_CASES = {
     success: false,
     error: {
       code: 'GUILD_NOT_ENABLED',
-      message: 'An administrator has not turned ads on for this server.',
+      message: 'An administrator turned sponsored messages off on this server.',
     },
   },
   sandbox: {

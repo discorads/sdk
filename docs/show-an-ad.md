@@ -13,6 +13,8 @@ const result = await discorads.guild(guildId).requestAd({ nsfw: channel.nsfw });
 
 Ask **after** your bot has answered, so the member gets what they came for first.
 
+Pass what your bot knows about the server as well: `locale`, `name`, `description` and `memberCount`. See [Servers and their off switch]({{ '/server-off-switch/' | relative_url }}).
+
 ## Post
 
 `result.data.message` is a ready Discord payload with `embeds` and `components`. Pass it as is.

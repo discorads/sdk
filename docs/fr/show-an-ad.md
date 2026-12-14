@@ -13,6 +13,8 @@ const result = await discorads.guild(guildId).requestAd({ nsfw: channel.nsfw });
 
 Demandez **après** la réponse de votre bot : le membre obtient d'abord ce qu'il est venu chercher.
 
+Passez aussi ce que votre bot sait du serveur : `locale`, `name`, `description` et `memberCount`. Voir [Les serveurs et leur interrupteur]({{ '/fr/server-off-switch/' | relative_url }}).
+
 ## Poster
 
 `result.data.message` est un message Discord prêt à l'emploi, avec `embeds` et `components`. Passez-le tel quel.

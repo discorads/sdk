@@ -11,37 +11,19 @@ export interface Application {
   mode: ApplicationMode;
 }
 
-/** A topic a server administrator can pick to describe the audience. */
-export interface Tag {
-  id: string;
-  name: string;
-}
-
 const applicationSchema: Schema<Application> = schema.object({
   id: schema.string(),
   name: schema.string(),
   mode: schema.oneOf<ApplicationMode>(['live', 'test']),
 });
 
-const tagSchema: Schema<Tag> = schema.object({
-  id: schema.string(),
-  name: schema.string(),
-});
-
-/** The endpoints about the application behind the API key and what it can choose from. */
+/** The endpoints about the application behind the API key. */
 export const discoradsEndpoints = {
   me: endpoint({
     method: 'GET',
     path: '/sdk/v1/me',
     input: schema.nothing(),
     output: applicationSchema,
-    retry: true,
-  }),
-  tags: endpoint({
-    method: 'GET',
-    path: '/sdk/v1/tags',
-    input: schema.nothing(),
-    output: schema.object({ data: schema.array(tagSchema) }),
     retry: true,
   }),
 };

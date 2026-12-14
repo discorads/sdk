@@ -32,9 +32,25 @@ describe('sending an ad after an interaction', () => {
     });
     expect(recorded.followUps).toEqual([AD.message]);
     expect(api.requests.map((request) => [request.path, request.body])).toEqual([
-      ['/sdk/v1/guilds/guild_1/ads', {}],
+      [
+        '/sdk/v1/guilds/guild_1/ads',
+        { locale: 'fr', name: 'Quiz Night', description: 'Trivia every Friday', memberCount: 1234 },
+      ],
       ['/sdk/v1/ads/ad_1/delivered', { messageId: 'message_1', channelId: 'channel_1' }],
     ]);
+  });
+
+  test('still asks for an ad with the server locale when discord.js has not cached the server', async () => {
+    api.reply((request) =>
+      request.path.endsWith('/ads') ? { body: { ad: AD } } : { status: 204 },
+    );
+    const { interaction, recorded } = answeredInteraction({ guild: null, guildLocale: 'de' });
+
+    const result = await sendAd(client, interaction);
+
+    expect(result.success).toBe(true);
+    expect(recorded.followUps).toEqual([AD.message]);
+    expect(api.requests[0]?.body).toEqual({ locale: 'de' });
   });
 
   test('posts nothing when there is no ad', async () => {

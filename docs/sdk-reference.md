@@ -22,18 +22,17 @@ new DiscorAdsClient(options)
 | --- | --- | --- |
 | `guild(guildId)` | `GuildClient` | Scope calls to one server |
 | `me()` | `Result<Application>` | Check the key, read the mode |
-| `tags()` | `Result<Tag[]>` | List the topics |
 
 ## GuildClient
 
 | Method | Returns | Purpose |
 | --- | --- | --- |
-| `enable(settings)` | `Result<Guild>` | Turn ads on, or update settings |
-| `get()` | `Result<Guild>` | Read the settings |
+| `get()` | `Result<Guild>` | Read whether ads are on |
 | `disable()` | `Result<void>` | Turn ads off |
+| `enable()` | `Result<Guild>` | Turn ads back on |
 | `requestAd(options?)` | `Result<Ad>` | Ask for an ad to post |
 
-`requestAd` accepts `{ nsfw?: boolean }`.
+`requestAd` accepts `RequestAdOptions`: the server context, sent to DiscorAds, and `nsfw`, which stays in the SDK. A text longer than the API takes is cut before it is sent. See [Servers and their off switch]({{ '/server-off-switch/' | relative_url }}).
 
 ## Result
 
@@ -71,14 +70,21 @@ interface AdDelivery {
   channelId: string;
 }
 
-interface GuildSettings {
-  language: 'en' | 'fr' | 'es' | 'de' | 'it';
-  tagIds: string[];
-}
-
-interface Guild extends GuildSettings {
+interface Guild {
   guildId: string;
   enabled: boolean;
+  disabledAt: string | null;
+}
+
+interface GuildContext {
+  locale?: string;
+  name?: string;
+  description?: string | null;
+  memberCount?: number;
+}
+
+interface RequestAdOptions extends GuildContext {
+  nsfw?: boolean;
 }
 
 interface Application {
@@ -86,12 +92,17 @@ interface Application {
   name: string;
   mode: 'live' | 'test';
 }
-
-interface Tag {
-  id: string;
-  name: string;
-}
 ```
+
+## discord.js helpers
+
+Imported from `@discorads/sdk/discordjs`.
+
+| Export | Purpose |
+| --- | --- |
+| `sendAd(discorads, interaction)` | Ask for an ad with the server context, post it as a follow-up, confirm it. Returns `Result<AdDelivery>` |
+| `discoradsCommand` | The `/discorads` command to register: `status`, `enable`, `disable` |
+| `handleInteraction(discorads, interaction)` | Answers `/discorads`. Returns `Result<boolean>`, `false` for any other interaction |
 
 ## Retries and timeouts
 

@@ -22,18 +22,17 @@ new DiscorAdsClient(options)
 | --- | --- | --- |
 | `guild(guildId)` | `GuildClient` | Cibler un serveur |
 | `me()` | `Result<Application>` | Vérifier la clé, lire le mode |
-| `tags()` | `Result<Tag[]>` | Lister les thèmes |
 
 ## GuildClient
 
 | Méthode | Renvoie | Rôle |
 | --- | --- | --- |
-| `enable(settings)` | `Result<Guild>` | Activer les pubs ou mettre à jour les réglages |
-| `get()` | `Result<Guild>` | Lire les réglages |
+| `get()` | `Result<Guild>` | Savoir si les pubs sont activées |
 | `disable()` | `Result<void>` | Désactiver les pubs |
+| `enable()` | `Result<Guild>` | Réactiver les pubs |
 | `requestAd(options?)` | `Result<Ad>` | Demander une pub à poster |
 
-`requestAd` accepte `{ nsfw?: boolean }`.
+`requestAd` accepte `RequestAdOptions` : le contexte du serveur, envoyé à DiscorAds, et `nsfw`, qui reste dans le SDK. Un texte plus long que ce que l'API accepte est coupé avant l'envoi. Voir [Les serveurs et leur interrupteur]({{ '/fr/server-off-switch/' | relative_url }}).
 
 ## Result
 
@@ -71,14 +70,21 @@ interface AdDelivery {
   channelId: string;
 }
 
-interface GuildSettings {
-  language: 'en' | 'fr' | 'es' | 'de' | 'it';
-  tagIds: string[];
-}
-
-interface Guild extends GuildSettings {
+interface Guild {
   guildId: string;
   enabled: boolean;
+  disabledAt: string | null;
+}
+
+interface GuildContext {
+  locale?: string;
+  name?: string;
+  description?: string | null;
+  memberCount?: number;
+}
+
+interface RequestAdOptions extends GuildContext {
+  nsfw?: boolean;
 }
 
 interface Application {
@@ -86,12 +92,17 @@ interface Application {
   name: string;
   mode: 'live' | 'test';
 }
-
-interface Tag {
-  id: string;
-  name: string;
-}
 ```
+
+## Aides discord.js
+
+Importées depuis `@discorads/sdk/discordjs`.
+
+| Export | Rôle |
+| --- | --- |
+| `sendAd(discorads, interaction)` | Demander une pub avec le contexte du serveur, la poster en suivi, la confirmer. Renvoie `Result<AdDelivery>` |
+| `discoradsCommand` | La commande `/discorads` à enregistrer : `status`, `enable`, `disable` |
+| `handleInteraction(discorads, interaction)` | Répond à `/discorads`. Renvoie `Result<boolean>`, `false` pour toute autre interaction |
 
 ## Relances et délais
 

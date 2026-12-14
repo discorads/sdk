@@ -10,9 +10,9 @@ description: Construisez et testez votre intégration avec des pubs d'exemple. R
 | Clé | Commence par | Ce qu'elle renvoie |
 | --- | --- | --- |
 | Test | `da_test_` | Une pub d'exemple, sur n'importe quel serveur |
-| Réelle | `da_live_` | De vraies pubs, sur les serveurs qui ont accepté |
+| Réelle | `da_live_` | De vraies pubs, sur les serveurs où elles ne sont pas désactivées |
 
-Les données de test et les données réelles sont séparées. Un serveur activé avec une clé de test ne l'est pas pour votre clé réelle.
+Les données de test et les données réelles sont séparées.
 
 ## Reconnaître une pub de test
 

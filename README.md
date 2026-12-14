@@ -11,7 +11,12 @@ import { DiscorAdsClient } from '@discorads/sdk';
 
 const discorads = new DiscorAdsClient({ apiKey: process.env.DISCORADS_API_KEY });
 
-const result = await discorads.guild(guildId).requestAd();
+const result = await discorads.guild(guild.id).requestAd({
+  locale: guild.preferredLocale,
+  name: guild.name,
+  description: guild.description,
+  memberCount: guild.memberCount,
+});
 if (!result.success) {
   return;
 }
@@ -19,6 +24,10 @@ if (!result.success) {
 const sent = await channel.send(result.data.message);
 await result.data.confirm({ messageId: sent.id, channelId: sent.channelId });
 ```
+
+The server context is optional; DiscorAds uses it to recognise the server, so no server
+administrator has anything to set up. An administrator can only turn sponsored messages off for
+their server, and back on.
 
 No call ever throws. When there is no ad to show, `result.error.code` says why
 (`COOLDOWN_ACTIVE`, `NO_FILL`, `GUILD_NOT_ENABLED`, ...) and `retryAfterSeconds`

@@ -19,10 +19,9 @@ description: The routes behind the SDK, for bots written in another language.
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/sdk/v1/me` | Application and mode of the key |
-| `GET` | `/sdk/v1/tags` | Topics an administrator can pick |
-| `PUT` | `/sdk/v1/guilds/:guildId` | Turn ads on or update settings |
-| `GET` | `/sdk/v1/guilds/:guildId` | Read the settings |
+| `GET` | `/sdk/v1/guilds/:guildId` | Read whether ads are on |
 | `DELETE` | `/sdk/v1/guilds/:guildId` | Turn ads off |
+| `PUT` | `/sdk/v1/guilds/:guildId` | Turn ads back on |
 | `POST` | `/sdk/v1/guilds/:guildId/ads` | Ask for an ad |
 | `POST` | `/sdk/v1/ads/:adId/delivered` | Confirm an ad was posted |
 
@@ -33,8 +32,22 @@ POST /sdk/v1/guilds/123456789012345678/ads
 Authorization: Bearer da_test_xxx
 Content-Type: application/json
 
-{}
+{
+  "locale": "fr",
+  "name": "Quiz Night",
+  "description": "Trivia every Friday",
+  "memberCount": 1234
+}
 ```
+
+Every field of the body is optional, and the body itself can be left out. Any other field is refused with a `400`.
+
+| Field | Type | Limit |
+| --- | --- | --- |
+| `locale` | string | 16 characters |
+| `name` | string | 100 characters |
+| `description` | string or `null` | 1000 characters |
+| `memberCount` | integer | 0 or more |
 
 An ad is available:
 
@@ -55,6 +68,16 @@ No ad, which is still a `200`:
 { "ad": null, "reason": "COOLDOWN_ACTIVE", "retryAfterSeconds": 1140 }
 ```
 
+## Turn ads off and back on
+
+`DELETE /sdk/v1/guilds/:guildId` answers `204`. `PUT /sdk/v1/guilds/:guildId` takes no body. Both can be repeated. `GET` and `PUT` answer the state of the server:
+
+```json
+{ "guildId": "123456789012345678", "enabled": false, "disabledAt": "2026-12-01T10:00:00.000Z" }
+```
+
+A server DiscorAds has never seen answers `200` with `"enabled": true` and `"disabledAt": null`.
+
 ## Confirm
 
 ```http
@@ -70,5 +93,5 @@ POST /sdk/v1/ads/ad_8f2c/delivered
 | `400` | The request is malformed |
 | `401` | The key is missing or wrong |
 | `403` | The application was turned off |
-| `404` | Unknown server or ad |
+| `404` | Unknown ad |
 | `429` | Too many calls; read the `Retry-After` header |

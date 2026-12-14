@@ -1,10 +1,22 @@
 import type { InteractionReplyOptions, RepliableInteraction } from 'discord.js';
 import { fail, failFrom, ok } from '../core/result.js';
-import type { AdDelivery, DiscorAdsClient, Result } from '../index.js';
+import type { AdDelivery, DiscorAdsClient, GuildContext, Result } from '../index.js';
 
 function isAgeRestricted(interaction: RepliableInteraction): boolean {
   const channel = interaction.channel;
   return channel !== null && 'nsfw' in channel && channel.nsfw === true;
+}
+
+function guildContext({
+  guild,
+  guildLocale,
+}: RepliableInteraction<'raw' | 'cached'>): GuildContext {
+  return {
+    locale: guildLocale,
+    name: guild?.name,
+    description: guild?.description,
+    memberCount: guild?.memberCount,
+  };
 }
 
 /** Posts a sponsored message as a follow-up to an interaction the bot has already answered. */
@@ -17,7 +29,7 @@ export async function sendAd(
   }
   const requested = await client
     .guild(interaction.guildId)
-    .requestAd({ nsfw: isAgeRestricted(interaction) });
+    .requestAd({ nsfw: isAgeRestricted(interaction), ...guildContext(interaction) });
   if (!requested.success) {
     return requested;
   }

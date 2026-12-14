@@ -8,16 +8,30 @@ import type {
 export interface Recorded {
   followUps: unknown[];
   replies: unknown[];
-  updates: unknown[];
+}
+
+/** The server as discord.js holds it in its cache. */
+export interface CachedGuild {
+  name: string;
+  description: string | null;
+  memberCount: number;
 }
 
 /** How a fake interaction differs from a member using a bot in a server text channel. */
 export interface InteractionShape {
   guildId?: string | null;
+  guild?: CachedGuild | null;
+  guildLocale?: string;
   nsfw?: boolean;
   locale?: string;
   refuse?: boolean;
 }
+
+const GUILD: CachedGuild = {
+  name: 'Quiz Night',
+  description: 'Trivia every Friday',
+  memberCount: 1234,
+};
 
 function base(shape: InteractionShape, recorded: Recorded) {
   const guildId = shape.guildId === undefined ? 'guild_1' : shape.guildId;
@@ -30,6 +44,8 @@ function base(shape: InteractionShape, recorded: Recorded) {
   };
   return {
     guildId,
+    guild: shape.guild === undefined ? GUILD : shape.guild,
+    guildLocale: shape.guildLocale ?? 'fr',
     locale: shape.locale ?? 'en-US',
     channel: { nsfw: shape.nsfw ?? false },
     inGuild: () => guildId !== null,
@@ -37,12 +53,11 @@ function base(shape: InteractionShape, recorded: Recorded) {
     isStringSelectMenu: () => false,
     followUp: answer(recorded.followUps),
     reply: answer(recorded.replies),
-    update: answer(recorded.updates),
   };
 }
 
 function emptyRecord(): Recorded {
-  return { followUps: [], replies: [], updates: [] };
+  return { followUps: [], replies: [] };
 }
 
 /** A fake of an interaction the bot has already answered. */
@@ -56,7 +71,6 @@ export function answeredInteraction(shape: InteractionShape = {}) {
 export function commandInteraction(
   commandName: string,
   subcommand: string,
-  language: string | null,
   shape: InteractionShape = {},
 ) {
   const recorded = emptyRecord();
@@ -64,22 +78,17 @@ export function commandInteraction(
     ...base(shape, recorded),
     commandName,
     isChatInputCommand: () => true,
-    options: { getSubcommand: () => subcommand, getString: () => language },
+    options: { getSubcommand: () => subcommand },
   } as unknown as ChatInputCommandInteraction;
   return { interaction, recorded };
 }
 
-/** A fake of a member choosing values in a select menu. */
-export function selectInteraction(
-  customId: string,
-  values: string[],
-  shape: InteractionShape = {},
-) {
+/** A fake of a member choosing a value in a select menu of the bot. */
+export function selectInteraction(customId: string, shape: InteractionShape = {}) {
   const recorded = emptyRecord();
   const interaction = {
     ...base(shape, recorded),
     customId,
-    values,
     isStringSelectMenu: () => true,
   } as unknown as StringSelectMenuInteraction;
   return { interaction, recorded };

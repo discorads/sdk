@@ -31,6 +31,10 @@ await interaction.reply(answer);
 
 const result = await discorads.guild(interaction.guildId).requestAd({
   nsfw: interaction.channel.nsfw,
+  locale: interaction.guildLocale,
+  name: interaction.guild?.name,
+  description: interaction.guild?.description,
+  memberCount: interaction.guild?.memberCount,
 });
 if (!result.success) return;
 
@@ -41,7 +45,7 @@ await result.data.confirm({ messageId: sent.id, channelId: sent.channelId });
 That is the whole integration:
 
 1. Your bot answers first.
-2. `requestAd()` returns a message, or a reason there is none.
+2. `requestAd()` sends what your bot knows about the server and returns a message, or a reason there is none.
 3. You post the message and confirm where it went.
 {: .steps}
 
@@ -50,5 +54,5 @@ That is the whole integration:
 
 ## Next steps
 
-- [Turn ads on for a server]({{ '/enable-a-server/' | relative_url }}): nothing shows until an administrator opts in.
+- [Servers and their off switch]({{ '/server-off-switch/' | relative_url }}): what the SDK sends about a server, and how an administrator turns ads off.
 - [When there is no ad]({{ '/no-ad/' | relative_url }}): every reason, and what to do.

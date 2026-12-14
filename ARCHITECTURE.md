@@ -19,12 +19,12 @@ src/
     schema.ts                   Schema and the `schema` builders
     http.client.ts              HttpClient (abstract), Endpoint and `endpoint()`
   client/                       what a bot creates first
-    discorads.client.ts         DiscorAdsClient: me(), tags(), guild(id)
-    discorads.schema.ts         Application, Tag, and the `me` and `tags` endpoints
+    discorads.client.ts         DiscorAdsClient: me(), guild(id)
+    discorads.schema.ts         Application, and the `me` endpoint
     backend.client.ts           BackendClient: the DiscorAds backend, identified by the API key
   guilds/                       one Discord server
     guild.client.ts             GuildClient: enable, get, disable, requestAd, and the wait between ads
-    guild.schema.ts             Guild, GuildSettings, Ad and their endpoints
+    guild.schema.ts             Guild, GuildContext, Ad and their endpoints
   discordjs/                    adapter for discord.js, published as @discorads/sdk/discordjs
     index.ts                    public entry of the adapter
     ad.sender.ts                sendAd: posts an ad after an interaction and confirms it
@@ -57,10 +57,11 @@ renderer are functions: none of them keeps state.
 
 ## How a call travels
 
-`client.guild(id).enable(settings)` goes through three objects:
+`client.guild(id).requestAd(context)` goes through three objects:
 
 1. `DiscorAdsClient` hands out the `GuildClient` of the server.
-2. `GuildClient` picks the endpoint, `guildEndpoints.enable`, and clears its wait on success.
+2. `GuildClient` checks its wait, picks the endpoint, `guildEndpoints.requestAd`, builds the body
+   from the server context, and keeps the wait the API sets.
 3. `HttpClient`, through `BackendClient` which adds the API key, checks the body against the input
    schema, sends it with a timeout, retries once when the endpoint allows it, checks the answer
    against the output schema, and returns a `Result`.
@@ -71,12 +72,12 @@ Every endpoint is declared once, in the `*.schema.ts` of its domain:
 
 ```ts
 export const guildEndpoints = {
-  enable: endpoint({
-    method: 'PUT',
-    path: '/sdk/v1/guilds/:guildId',
-    input: guildSettingsSchema,
-    output: guildSchema,
-    retry: true,
+  requestAd: endpoint({
+    method: 'POST',
+    path: '/sdk/v1/guilds/:guildId/ads',
+    input: guildContextSchema,
+    output: adAnswerSchema,
+    retry: false,
   }),
 };
 ```
