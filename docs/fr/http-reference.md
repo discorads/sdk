@@ -58,15 +58,17 @@ Une pub est disponible :
     "sandbox": false,
     "message": { "embeds": [], "components": [] }
   },
-  "retryAfterSeconds": 1800
+  "retryAfterSeconds": 60
 }
 ```
 
 Pas de pub, ce qui reste un `200` :
 
 ```json
-{ "ad": null, "reason": "COOLDOWN_ACTIVE", "retryAfterSeconds": 1140 }
+{ "ad": null, "reason": "COOLDOWN_ACTIVE", "retryAfterSeconds": 42 }
 ```
+
+`retryAfterSeconds` dit combien de temps attendre avant de redemander une pub pour ce serveur : jusqu'à 60 secondes après une pub, 15 secondes quand il n'y en a aucune à afficher (`NO_FILL`).
 
 ## Désactiver et réactiver les pubs
 

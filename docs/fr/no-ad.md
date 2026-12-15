@@ -13,8 +13,8 @@ description: Ne pas recevoir de pub est normal. Chaque cas revient sous forme de
 
 | Code | Signification | Quoi faire |
 | --- | --- | --- |
-| `COOLDOWN_ACTIVE` | Une pub a été affichée sur ce serveur il y a moins de 30 minutes | Rien |
-| `NO_FILL` | Aucun annonceur ne correspond à ce serveur pour l'instant | Rien |
+| `COOLDOWN_ACTIVE` | Une pub a été affichée sur ce serveur il y a moins d'une minute | Rien |
+| `NO_FILL` | Aucune pub à afficher sur ce serveur pour l'instant | Rien |
 | `GUILD_NOT_ENABLED` | Un administrateur a désactivé les messages sponsorisés sur ce serveur | Rien |
 | `CHANNEL_NOT_ELIGIBLE` | Le salon est soumis à une limite d'âge | Rien |
 

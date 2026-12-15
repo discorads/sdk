@@ -1,10 +1,5 @@
 const root = document.documentElement;
 const text = window.DOCS_TEXT ?? { copy: 'Copy', copied: 'Copied' };
-const SVG_NS = 'http://www.w3.org/2000/svg';
-const COOLDOWN_MINUTES = 30;
-const WINDOW_MINUTES = 180;
-const CHART_LEFT = 20;
-const CHART_WIDTH = 680;
 
 const RESULT_CASES = {
   ad: {
@@ -16,7 +11,7 @@ const RESULT_CASES = {
     error: {
       code: 'COOLDOWN_ACTIVE',
       message: 'An ad was shown on this server recently.',
-      retryAfterSeconds: 1140,
+      retryAfterSeconds: 42,
     },
   },
   nofill: {
@@ -24,7 +19,7 @@ const RESULT_CASES = {
     error: {
       code: 'NO_FILL',
       message: 'No ad is available for this server right now.',
-      retryAfterSeconds: 120,
+      retryAfterSeconds: 15,
     },
   },
   disabled: {
@@ -245,90 +240,6 @@ function animateCounters() {
   }
 }
 
-function svgShape(name, attributes) {
-  const node = document.createElementNS(SVG_NS, name);
-  for (const [key, value] of Object.entries(attributes)) {
-    node.setAttribute(key, value);
-  }
-  return node;
-}
-
-function chartX(minute) {
-  return CHART_LEFT + (minute / WINDOW_MINUTES) * CHART_WIDTH;
-}
-
-function drawCooldownChart(rate, chart) {
-  const perHour = Number(rate.value);
-  const gap = 60 / perHour;
-  let shown = 0;
-  let skipped = 0;
-  let lastAd = Number.NEGATIVE_INFINITY;
-  chart.textContent = '';
-  chart.appendChild(
-    svgShape('line', {
-      x1: CHART_LEFT,
-      y1: 48,
-      x2: CHART_LEFT + CHART_WIDTH,
-      y2: 48,
-      stroke: 'currentColor',
-      'stroke-opacity': 0.35,
-    }),
-  );
-  for (let hour = 0; hour <= WINDOW_MINUTES / 60; hour += 1) {
-    const x = chartX(hour * 60);
-    chart.appendChild(
-      svgShape('line', {
-        x1: x,
-        y1: 40,
-        x2: x,
-        y2: 56,
-        stroke: 'currentColor',
-        'stroke-opacity': 0.5,
-      }),
-    );
-    const label = svgShape('text', {
-      x,
-      y: 84,
-      'text-anchor': 'middle',
-      'font-size': 12,
-      fill: 'currentColor',
-    });
-    label.textContent = `${hour} h`;
-    chart.appendChild(label);
-  }
-  for (let minute = 0; minute < WINDOW_MINUTES; minute += gap) {
-    const isAd = minute - lastAd >= COOLDOWN_MINUTES;
-    if (isAd) {
-      lastAd = minute;
-      shown += 1;
-    } else {
-      skipped += 1;
-    }
-    chart.appendChild(
-      svgShape('circle', {
-        cx: chartX(minute),
-        cy: isAd ? 26 : 48,
-        r: isAd ? 7 : 3,
-        fill: isAd ? 'var(--brand)' : 'var(--muted-fg)',
-        'fill-opacity': isAd ? 1 : 0.5,
-      }),
-    );
-  }
-  document.getElementById('lab-rate-value').textContent = String(perHour);
-  document.getElementById('lab-shown').textContent = String(shown);
-  document.getElementById('lab-skipped').textContent = String(skipped);
-}
-
-function setUpCooldownLab() {
-  const rate = document.getElementById('lab-rate');
-  const chart = document.getElementById('lab-chart');
-  if (!rate || !chart) {
-    return;
-  }
-  rate.addEventListener('input', () => drawCooldownChart(rate, chart));
-  drawCooldownChart(rate, chart);
-}
-
 function showResultCase(explorer, name) {
   for (const tab of explorer.querySelectorAll('[data-case]')) {
     tab.setAttribute('aria-selected', String(tab.dataset.case === name));
@@ -359,5 +270,4 @@ buildCodeWindows();
 setUpTabs();
 buildTableOfContents();
 animateCounters();
-setUpCooldownLab();
 setUpResultExplorer();
