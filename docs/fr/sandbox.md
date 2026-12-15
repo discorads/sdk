@@ -9,10 +9,13 @@ description: Construisez et testez votre intégration avec des pubs d'exemple. R
 
 | Clé | Commence par | Ce qu'elle renvoie |
 | --- | --- | --- |
-| Test | `da_test_` | Une pub d'exemple, sur n'importe quel serveur |
+| Test | `da_test_` | Une pub d'exemple, sauf si les pubs sont coupées sur le serveur |
 | Réelle | `da_live_` | De vraies pubs, sur les serveurs où elles ne sont pas désactivées |
 
 Les données de test et les données réelles sont séparées.
+
+> Un serveur a un [interrupteur]({{ '/fr/server-off-switch/' | relative_url }}) pour les clés de test et un autre pour les clés réelles. Désactiver les pubs avec une clé de test laisse les vraies pubs actives, et inversement.
+{: .note}
 
 ## Reconnaître une pub de test
 

@@ -9,10 +9,13 @@ description: Build and test your integration with sample ads. Nothing is billed,
 
 | Key | Starts with | What it returns |
 | --- | --- | --- |
-| Test | `da_test_` | A sample ad, on any server |
+| Test | `da_test_` | A sample ad, unless ads are off on the server |
 | Live | `da_live_` | Real ads, on servers where they are not turned off |
 
 Test and live data are kept apart.
+
+> A server has one [off switch]({{ '/server-off-switch/' | relative_url }}) for test keys and another for live keys. Turning ads off with a test key leaves real ads on, and the other way round.
+{: .note}
 
 ## How to tell a sandbox ad
 
