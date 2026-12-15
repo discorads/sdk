@@ -14,6 +14,9 @@ description: Construisez et testez votre intégration avec des pubs d'exemple. R
 
 Les données de test et les données réelles sont séparées.
 
+> Un serveur a un [interrupteur]({{ '/fr/server-off-switch/' | relative_url }}) pour les clés de test et un autre pour les clés réelles. Désactiver les pubs avec une clé de test laisse les vraies pubs actives, et inversement.
+{: .note}
+
 ## Reconnaître une pub de test
 
 Chaque pub de test le dit, à deux endroits :

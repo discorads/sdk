@@ -14,6 +14,9 @@ description: Build and test your integration with sample ads. Nothing is billed,
 
 Test and live data are kept apart.
 
+> A server has one [off switch]({{ '/server-off-switch/' | relative_url }}) for test keys and another for live keys. Turning ads off with a test key leaves real ads on, and the other way round.
+{: .note}
+
 ## How to tell a sandbox ad
 
 Every sandbox ad says so, in two places:
