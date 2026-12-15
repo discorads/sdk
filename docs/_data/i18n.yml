@@ -21,14 +21,40 @@ en:
   demo_ad_text: Deploy in one command. Free for small bots.
   demo_ad_button: Try it
   demo_caption: Example. The bot answers first, then posts the sponsored message.
-  lab_title: See the cooldown at work
-  lab_label: Replies your bot sends per minute on one server
-  lab_shown: ads shown
-  lab_skipped: requests answered locally, without calling the API
-  lab_axis: Ten minutes on one server
-  lab_legend_ad: ad shown
-  lab_legend_skip: on cooldown
-  lab_note: Simulation. It assumes an ad is always available and applies the one-minute minimum between two ads on a server.
+  pace_title: One ad a minute at most, on each server
+  pace_intro: Members use your bot. After each reply, it asks for an ad.
+  pace_yes: Ad shown
+  pace_no: No ad
+  pace_steps:
+    - {
+        time: "12:00:00",
+        server: "Server A",
+        command: "/quiz",
+        ad: true,
+        why: "First request on this server.",
+      }
+    - {
+        time: "12:00:20",
+        server: "Server A",
+        command: "/daily",
+        ad: false,
+        why: "The last ad was 20 seconds ago.",
+      }
+    - {
+        time: "12:00:25",
+        server: "Server B",
+        command: "/quiz",
+        ad: true,
+        why: "Another server, with its own minute.",
+      }
+    - {
+        time: "12:01:05",
+        server: "Server A",
+        command: "/rank",
+        ad: true,
+        why: "More than a minute has passed.",
+      }
+  pace_note: This example assumes an ad matches each time. Without an ad, your bot replies as usual.
   explorer_title: What your bot gets back
   explorer_ad: An ad
   explorer_cooldown: Cooldown
@@ -65,14 +91,40 @@ fr:
   demo_ad_text: Un déploiement en une commande. Gratuit pour les petits bots.
   demo_ad_button: Essayer
   demo_caption: Exemple. Le bot répond d'abord, puis poste le message sponsorisé.
-  lab_title: Le délai entre deux pubs, en pratique
-  lab_label: Réponses envoyées par votre bot en une minute sur un serveur
-  lab_shown: pubs affichées
-  lab_skipped: demandes réglées en local, sans appel à l'API
-  lab_axis: Dix minutes sur un serveur
-  lab_legend_ad: pub affichée
-  lab_legend_skip: délai en cours
-  lab_note: Simulation. Elle suppose qu'une pub est toujours disponible et applique le minimum d'une minute entre deux pubs sur un serveur.
+  pace_title: Une pub par minute au plus, sur chaque serveur
+  pace_intro: Des membres utilisent votre bot. Après chaque réponse, il demande une pub.
+  pace_yes: Pub affichée
+  pace_no: Pas de pub
+  pace_steps:
+    - {
+        time: "12:00:00",
+        server: "Serveur A",
+        command: "/quiz",
+        ad: true,
+        why: "Première demande sur ce serveur.",
+      }
+    - {
+        time: "12:00:20",
+        server: "Serveur A",
+        command: "/daily",
+        ad: false,
+        why: "La dernière pub date de 20 secondes.",
+      }
+    - {
+        time: "12:00:25",
+        server: "Serveur B",
+        command: "/quiz",
+        ad: true,
+        why: "Autre serveur, avec sa propre minute.",
+      }
+    - {
+        time: "12:01:05",
+        server: "Serveur A",
+        command: "/rank",
+        ad: true,
+        why: "Plus d'une minute s'est écoulée.",
+      }
+  pace_note: L'exemple suppose qu'une pub correspond à chaque fois. Sans pub, votre bot répond comme d'habitude.
   explorer_title: Ce que votre bot reçoit
   explorer_ad: Une pub
   explorer_cooldown: Délai en cours

@@ -1,11 +1,5 @@
 const root = document.documentElement;
 const text = window.DOCS_TEXT ?? { copy: 'Copy', copied: 'Copied' };
-const SVG_NS = 'http://www.w3.org/2000/svg';
-const COOLDOWN_SECONDS = 60;
-const WINDOW_MINUTES = 10;
-const CHART_LABEL_MINUTES = 2;
-const CHART_LEFT = 20;
-const CHART_WIDTH = 680;
 
 const RESULT_CASES = {
   ad: {
@@ -246,90 +240,6 @@ function animateCounters() {
   }
 }
 
-function svgShape(name, attributes) {
-  const node = document.createElementNS(SVG_NS, name);
-  for (const [key, value] of Object.entries(attributes)) {
-    node.setAttribute(key, value);
-  }
-  return node;
-}
-
-function chartX(minute) {
-  return CHART_LEFT + (minute / WINDOW_MINUTES) * CHART_WIDTH;
-}
-
-function drawCooldownChart(rate, chart) {
-  const perMinute = Number(rate.value);
-  let shown = 0;
-  let skipped = 0;
-  let lastAd = Number.NEGATIVE_INFINITY;
-  chart.textContent = '';
-  chart.appendChild(
-    svgShape('line', {
-      x1: CHART_LEFT,
-      y1: 48,
-      x2: CHART_LEFT + CHART_WIDTH,
-      y2: 48,
-      stroke: 'currentColor',
-      'stroke-opacity': 0.35,
-    }),
-  );
-  for (let minute = 0; minute <= WINDOW_MINUTES; minute += CHART_LABEL_MINUTES) {
-    const x = chartX(minute);
-    chart.appendChild(
-      svgShape('line', {
-        x1: x,
-        y1: 40,
-        x2: x,
-        y2: 56,
-        stroke: 'currentColor',
-        'stroke-opacity': 0.5,
-      }),
-    );
-    const label = svgShape('text', {
-      x,
-      y: 84,
-      'text-anchor': 'middle',
-      'font-size': 12,
-      fill: 'currentColor',
-    });
-    label.textContent = `${minute} min`;
-    chart.appendChild(label);
-  }
-  for (let reply = 0; reply < perMinute * WINDOW_MINUTES; reply += 1) {
-    const second = (reply * 60) / perMinute;
-    const isAd = second - lastAd >= COOLDOWN_SECONDS;
-    if (isAd) {
-      lastAd = second;
-      shown += 1;
-    } else {
-      skipped += 1;
-    }
-    chart.appendChild(
-      svgShape('circle', {
-        cx: chartX(second / 60),
-        cy: isAd ? 26 : 48,
-        r: isAd ? 7 : 3,
-        fill: isAd ? 'var(--brand)' : 'var(--muted-fg)',
-        'fill-opacity': isAd ? 1 : 0.5,
-      }),
-    );
-  }
-  document.getElementById('lab-rate-value').textContent = String(perMinute);
-  document.getElementById('lab-shown').textContent = String(shown);
-  document.getElementById('lab-skipped').textContent = String(skipped);
-}
-
-function setUpCooldownLab() {
-  const rate = document.getElementById('lab-rate');
-  const chart = document.getElementById('lab-chart');
-  if (!rate || !chart) {
-    return;
-  }
-  rate.addEventListener('input', () => drawCooldownChart(rate, chart));
-  drawCooldownChart(rate, chart);
-}
-
 function showResultCase(explorer, name) {
   for (const tab of explorer.querySelectorAll('[data-case]')) {
     tab.setAttribute('aria-selected', String(tab.dataset.case === name));
@@ -360,5 +270,4 @@ buildCodeWindows();
 setUpTabs();
 buildTableOfContents();
 animateCounters();
-setUpCooldownLab();
 setUpResultExplorer();

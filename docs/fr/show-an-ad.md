@@ -39,7 +39,7 @@ La confirmation indique à DiscorAds que la pub est réellement à l'écran. Une
 
 ## Rythme
 
-{% include cooldown-lab.html %}
+{% include pace-example.html %}
 
 Inutile de compter : demandez aussi souvent que vous voulez. Tant qu'un serveur est en délai, le SDK répond de mémoire, sans appeler l'API.
 

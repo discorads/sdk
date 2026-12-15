@@ -1,0 +1,15 @@
+{%- assign t = site.data.i18n[page.lang] -%}
+<section class="widget pace" id="pace-example">
+  <h3>{{ t.pace_title }}</h3>
+  <p>{{ t.pace_intro }}</p>
+  <ol>
+    {%- for step in t.pace_steps %}
+    <li>
+      <span><span class="pace-when">{{ step.time }} · {{ step.server }}</span> <code>{{ step.command }}</code></span>
+      {% if step.ad %}<span class="pace-result is-ad">{{ t.pace_yes }}</span>{% else %}<span class="pace-result">{{ t.pace_no }}</span>{% endif %}
+      <span class="pace-why">{{ step.why }}</span>
+    </li>
+    {%- endfor %}
+  </ol>
+  <p class="widget-note">{{ t.pace_note }}</p>
+</section>

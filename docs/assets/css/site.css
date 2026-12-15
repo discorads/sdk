@@ -482,65 +482,36 @@ blockquote.danger::before {
   font-size: 0.82rem;
   color: var(--muted-fg);
 }
-.lab label {
-  display: block;
-  font-size: 0.92rem;
-  margin-bottom: 0.4rem;
+.pace ol {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
 }
-.lab output {
-  font-weight: 700;
-  color: var(--brand-strong);
-  font-variant-numeric: tabular-nums;
-}
-.lab input[type="range"] {
-  width: 100%;
-  accent-color: var(--brand);
-}
-.lab svg {
-  width: 100%;
-  height: auto;
-  margin-top: 0.8rem;
-  color: var(--muted-fg);
-}
-.lab-legend {
-  font-size: 0.82rem;
-  color: var(--muted-fg);
-  margin: 0.2rem 0 0.8rem;
-}
-.dot {
-  display: inline-block;
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  margin: 0 0.3rem 0 0.6rem;
-}
-.dot:first-child {
-  margin-left: 0;
-}
-.dot-ad {
-  background: var(--brand);
-}
-.dot-skip {
-  background: var(--muted-fg);
-  opacity: 0.5;
-}
-.lab-numbers {
+.pace li {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: 0.75rem;
-}
-.lab-numbers p {
+  grid-template-columns: 1fr auto;
+  gap: 0.15rem 0.75rem;
   margin: 0;
-  font-size: 0.9rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.92rem;
+}
+.pace-when,
+.pace-why {
   color: var(--muted-fg);
 }
-.lab-numbers strong {
-  display: block;
-  font-size: 1.9rem;
-  line-height: 1.1;
-  color: var(--fg);
+.pace-when {
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+}
+.pace-why {
+  grid-column: 1 / -1;
+}
+.pace-result {
+  font-weight: 700;
+  color: var(--muted-fg);
+}
+.pace-result.is-ad {
+  color: var(--brand-strong);
 }
 .explorer pre {
   margin: 0.4rem 0 0.75rem;

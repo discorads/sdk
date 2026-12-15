@@ -39,7 +39,7 @@ Confirming tells DiscorAds the ad is really on screen. An ad that is not confirm
 
 ## Pace
 
-{% include cooldown-lab.html %}
+{% include pace-example.html %}
 
 You do not need to count: ask as often as you like. While a server is on cooldown the SDK answers from memory, without calling the API.
 
