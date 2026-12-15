@@ -9,7 +9,7 @@ description: Build and test your integration with sample ads. Nothing is billed,
 
 | Key | Starts with | What it returns |
 | --- | --- | --- |
-| Test | `da_test_` | A sample ad, on any server |
+| Test | `da_test_` | A sample ad, unless ads are off on the server |
 | Live | `da_live_` | Real ads, on servers where they are not turned off |
 
 Test and live data are kept apart.

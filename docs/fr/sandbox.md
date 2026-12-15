@@ -9,7 +9,7 @@ description: Construisez et testez votre intégration avec des pubs d'exemple. R
 
 | Clé | Commence par | Ce qu'elle renvoie |
 | --- | --- | --- |
-| Test | `da_test_` | Une pub d'exemple, sur n'importe quel serveur |
+| Test | `da_test_` | Une pub d'exemple, sauf si les pubs sont coupées sur le serveur |
 | Réelle | `da_live_` | De vraies pubs, sur les serveurs où elles ne sont pas désactivées |
 
 Les données de test et les données réelles sont séparées.
