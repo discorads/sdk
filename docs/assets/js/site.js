@@ -1,8 +1,9 @@
 const root = document.documentElement;
 const text = window.DOCS_TEXT ?? { copy: 'Copy', copied: 'Copied' };
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const COOLDOWN_MINUTES = 30;
-const WINDOW_MINUTES = 180;
+const COOLDOWN_SECONDS = 60;
+const WINDOW_MINUTES = 10;
+const CHART_LABEL_MINUTES = 2;
 const CHART_LEFT = 20;
 const CHART_WIDTH = 680;
 
@@ -16,7 +17,7 @@ const RESULT_CASES = {
     error: {
       code: 'COOLDOWN_ACTIVE',
       message: 'An ad was shown on this server recently.',
-      retryAfterSeconds: 1140,
+      retryAfterSeconds: 42,
     },
   },
   nofill: {
@@ -24,7 +25,7 @@ const RESULT_CASES = {
     error: {
       code: 'NO_FILL',
       message: 'No ad is available for this server right now.',
-      retryAfterSeconds: 120,
+      retryAfterSeconds: 15,
     },
   },
   disabled: {
@@ -258,8 +259,7 @@ function chartX(minute) {
 }
 
 function drawCooldownChart(rate, chart) {
-  const perHour = Number(rate.value);
-  const gap = 60 / perHour;
+  const perMinute = Number(rate.value);
   let shown = 0;
   let skipped = 0;
   let lastAd = Number.NEGATIVE_INFINITY;
@@ -274,8 +274,8 @@ function drawCooldownChart(rate, chart) {
       'stroke-opacity': 0.35,
     }),
   );
-  for (let hour = 0; hour <= WINDOW_MINUTES / 60; hour += 1) {
-    const x = chartX(hour * 60);
+  for (let minute = 0; minute <= WINDOW_MINUTES; minute += CHART_LABEL_MINUTES) {
+    const x = chartX(minute);
     chart.appendChild(
       svgShape('line', {
         x1: x,
@@ -293,20 +293,21 @@ function drawCooldownChart(rate, chart) {
       'font-size': 12,
       fill: 'currentColor',
     });
-    label.textContent = `${hour} h`;
+    label.textContent = `${minute} min`;
     chart.appendChild(label);
   }
-  for (let minute = 0; minute < WINDOW_MINUTES; minute += gap) {
-    const isAd = minute - lastAd >= COOLDOWN_MINUTES;
+  for (let reply = 0; reply < perMinute * WINDOW_MINUTES; reply += 1) {
+    const second = (reply * 60) / perMinute;
+    const isAd = second - lastAd >= COOLDOWN_SECONDS;
     if (isAd) {
-      lastAd = minute;
+      lastAd = second;
       shown += 1;
     } else {
       skipped += 1;
     }
     chart.appendChild(
       svgShape('circle', {
-        cx: chartX(minute),
+        cx: chartX(second / 60),
         cy: isAd ? 26 : 48,
         r: isAd ? 7 : 3,
         fill: isAd ? 'var(--brand)' : 'var(--muted-fg)',
@@ -314,7 +315,7 @@ function drawCooldownChart(rate, chart) {
       }),
     );
   }
-  document.getElementById('lab-rate-value').textContent = String(perHour);
+  document.getElementById('lab-rate-value').textContent = String(perMinute);
   document.getElementById('lab-shown').textContent = String(shown);
   document.getElementById('lab-skipped').textContent = String(skipped);
 }

@@ -11,7 +11,7 @@ description: Cinq règles gardent les pubs correctes pour les membres. Le SDK et
 2. **Toujours signalée.** Chaque pub porte la mention **Sponsorisé**, ou **Sponsored** sur les serveurs non francophones.
 3. **Après votre réponse, jamais dedans.** La pub est un message à part, posté une fois que votre bot a répondu.
 4. **Jamais en message privé, jamais dans un salon soumis à une limite d'âge.**
-5. **Au plus une pub toutes les 30 minutes par serveur.**
+5. **Au plus une pub par minute et par serveur.**
 {: .steps}
 
 ## Qui applique quoi
@@ -23,7 +23,7 @@ description: Cinq règles gardent les pubs correctes pour les membres. Le SDK et
 | Message séparé | Vous |
 | Pas de message privé | Vous : n'appelez `requestAd()` que pour un serveur |
 | Pas de salon à limite d'âge | Le SDK, quand vous passez `nsfw` |
-| 30 minutes | L'API, et la mémoire du SDK |
+| Une pub par minute | L'API, et la mémoire du SDK |
 
 ## Aucune donnée de membre
 

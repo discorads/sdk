@@ -58,15 +58,17 @@ An ad is available:
     "sandbox": false,
     "message": { "embeds": [], "components": [] }
   },
-  "retryAfterSeconds": 1800
+  "retryAfterSeconds": 60
 }
 ```
 
 No ad, which is still a `200`:
 
 ```json
-{ "ad": null, "reason": "COOLDOWN_ACTIVE", "retryAfterSeconds": 1140 }
+{ "ad": null, "reason": "COOLDOWN_ACTIVE", "retryAfterSeconds": 42 }
 ```
+
+`retryAfterSeconds` is how long to wait before asking again for this server: up to 60 seconds after an ad, 15 seconds when there is none to show (`NO_FILL`).
 
 ## Turn ads off and back on
 

@@ -22,13 +22,13 @@ en:
   demo_ad_button: Try it
   demo_caption: Example. The bot answers first, then posts the sponsored message.
   lab_title: See the cooldown at work
-  lab_label: Replies your bot sends per hour on one server
+  lab_label: Replies your bot sends per minute on one server
   lab_shown: ads shown
   lab_skipped: requests answered locally, without calling the API
-  lab_axis: Three hours on one server
+  lab_axis: Ten minutes on one server
   lab_legend_ad: ad shown
   lab_legend_skip: on cooldown
-  lab_note: Simulation. It assumes an ad is always available and applies the 30-minute minimum between two ads on a server.
+  lab_note: Simulation. It assumes an ad is always available and applies the one-minute minimum between two ads on a server.
   explorer_title: What your bot gets back
   explorer_ad: An ad
   explorer_cooldown: Cooldown
@@ -37,10 +37,10 @@ en:
   explorer_sandbox: Sandbox ad
   explorer_down: API unreachable
   explorer_ad_text: Post the message, then confirm where it went.
-  explorer_cooldown_text: An ad was shown less than 30 minutes ago. Nothing to do.
-  explorer_nofill_text: No advertiser matches this server right now. Nothing to do.
+  explorer_cooldown_text: An ad was shown less than a minute ago. Nothing to do.
+  explorer_nofill_text: No ad to show on this server right now. Nothing to do.
   explorer_disabled_text: An administrator turned sponsored messages off on this server. Nothing to do.
-  explorer_sandbox_text: A test key always gets a sample ad. Nothing is billed.
+  explorer_sandbox_text: A test key gets a sample ad unless ads are off on the server. Nothing is billed.
   explorer_down_text: Your bot keeps working. The SDK gave up after 2 seconds.
 fr:
   docs: Docs
@@ -66,13 +66,13 @@ fr:
   demo_ad_button: Essayer
   demo_caption: Exemple. Le bot répond d'abord, puis poste le message sponsorisé.
   lab_title: Le délai entre deux pubs, en pratique
-  lab_label: Réponses envoyées par votre bot en une heure sur un serveur
+  lab_label: Réponses envoyées par votre bot en une minute sur un serveur
   lab_shown: pubs affichées
   lab_skipped: demandes réglées en local, sans appel à l'API
-  lab_axis: Trois heures sur un serveur
+  lab_axis: Dix minutes sur un serveur
   lab_legend_ad: pub affichée
   lab_legend_skip: délai en cours
-  lab_note: Simulation. Elle suppose qu'une pub est toujours disponible et applique le minimum de 30 minutes entre deux pubs sur un serveur.
+  lab_note: Simulation. Elle suppose qu'une pub est toujours disponible et applique le minimum d'une minute entre deux pubs sur un serveur.
   explorer_title: Ce que votre bot reçoit
   explorer_ad: Une pub
   explorer_cooldown: Délai en cours
@@ -81,8 +81,8 @@ fr:
   explorer_sandbox: Pub de test
   explorer_down: API injoignable
   explorer_ad_text: Postez le message, puis confirmez où il se trouve.
-  explorer_cooldown_text: Une pub a été affichée il y a moins de 30 minutes. Rien à faire.
-  explorer_nofill_text: Aucun annonceur ne correspond à ce serveur pour l'instant. Rien à faire.
+  explorer_cooldown_text: Une pub a été affichée il y a moins d'une minute. Rien à faire.
+  explorer_nofill_text: Aucune pub à afficher sur ce serveur pour l'instant. Rien à faire.
   explorer_disabled_text: Un administrateur a désactivé les messages sponsorisés sur ce serveur. Rien à faire.
-  explorer_sandbox_text: Une clé de test reçoit toujours une pub d'exemple. Rien n'est facturé.
+  explorer_sandbox_text: Une clé de test reçoit une pub d'exemple, sauf si les pubs sont coupées sur le serveur. Rien n'est facturé.
   explorer_down_text: Votre bot continue de fonctionner. Le SDK a abandonné au bout de 2 secondes.

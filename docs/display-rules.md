@@ -11,7 +11,7 @@ description: Five rules keep ads fair for members. The SDK and the API enforce m
 2. **Always labelled.** Every ad carries the mention **Sponsored**, or **Sponsorisé** on French-speaking servers.
 3. **After your reply, never inside it.** The ad is its own message, posted once your bot has answered.
 4. **Never in private messages, never in age-restricted channels.**
-5. **At most one ad every 30 minutes per server.**
+5. **At most one ad a minute per server.**
 {: .steps}
 
 ## Who enforces what
@@ -23,7 +23,7 @@ description: Five rules keep ads fair for members. The SDK and the API enforce m
 | Separate message | You |
 | No private messages | You: only call `requestAd()` for a server |
 | No age-restricted channel | The SDK, when you pass `nsfw` |
-| 30 minutes | The API, and the SDK's memory |
+| One ad a minute | The API, and the SDK's memory |
 
 ## No member data
 

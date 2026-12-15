@@ -42,3 +42,5 @@ La confirmation indique à DiscorAds que la pub est réellement à l'écran. Une
 {% include cooldown-lab.html %}
 
 Inutile de compter : demandez aussi souvent que vous voulez. Tant qu'un serveur est en délai, le SDK répond de mémoire, sans appeler l'API.
+
+Un serveur ne reçoit pas deux fois la même pub en moins de 10 minutes. Si aucune autre pub ne correspond, la réponse est `NO_FILL` et le SDK ne rappelle l'API qu'après 15 secondes au plus tôt.

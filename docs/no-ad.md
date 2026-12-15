@@ -13,8 +13,8 @@ description: Getting no ad is normal. Every case comes back as a result with a c
 
 | Code | Meaning | What to do |
 | --- | --- | --- |
-| `COOLDOWN_ACTIVE` | An ad was shown on this server less than 30 minutes ago | Nothing |
-| `NO_FILL` | No advertiser matches this server right now | Nothing |
+| `COOLDOWN_ACTIVE` | An ad was shown on this server less than a minute ago | Nothing |
+| `NO_FILL` | No ad to show on this server right now | Nothing |
 | `GUILD_NOT_ENABLED` | An administrator turned sponsored messages off on this server | Nothing |
 | `CHANNEL_NOT_ELIGIBLE` | The channel is age-restricted | Nothing |
 

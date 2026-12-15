@@ -42,3 +42,5 @@ Confirming tells DiscorAds the ad is really on screen. An ad that is not confirm
 {% include cooldown-lab.html %}
 
 You do not need to count: ask as often as you like. While a server is on cooldown the SDK answers from memory, without calling the API.
+
+A server does not get the same ad twice within 10 minutes. When no other ad matches, the answer is `NO_FILL` and the SDK asks the API again after 15 seconds at the earliest.
