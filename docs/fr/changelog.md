@@ -5,7 +5,7 @@ title: Journal des versions
 description: Ce qui a changé dans chaque version du paquet.
 ---
 
-## À venir
+## 0.1.0-beta.0
 
 - Première version du client : demander, poster et confirmer une pub, avec ce que le bot sait du serveur ; désactiver et réactiver les pubs d'un serveur ; lire l'application.
 - Les serveurs n'ont plus rien à configurer. DiscorAds reconnaît un serveur à sa langue, son nom, sa description et son nombre de membres, envoyés avec chaque demande de pub. `tags()`, `Tag`, `GuildSettings`, `GuildLanguage` et `/discorads setup` disparaissent ; `enable()` ne prend plus d'argument, `Guild` vaut `{ guildId, enabled, disabledAt }`, et `/discorads` a `status`, `enable` et `disable`.

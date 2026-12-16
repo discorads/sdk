@@ -45,6 +45,19 @@ bun run build
 
 Requires Node 22 or later.
 
+## Releasing
+
+1. Set `version` in `package.json` and name the version in both changelogs, in a pull request.
+2. Once it is merged, tag that commit of `main` and push the tag:
+
+```bash
+git tag v0.1.0-beta.1 && git push origin v0.1.0-beta.1
+```
+
+The `release` workflow checks the tag against `package.json`, runs every check and publishes.
+A version with a suffix, such as `0.1.0-beta.1`, goes to the `beta` channel, installed with
+`npm install @discorads/sdk@beta`. A plain version, such as `0.1.0`, goes to `latest`.
+
 ## License
 
 MIT
