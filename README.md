@@ -2,7 +2,7 @@
 
 Show DiscorAds sponsored messages from your Discord bot, and get paid per click.
 
-> Work in progress. Nothing is published on npm yet.
+> Private beta: install it with `npm install @discorads/sdk@beta`.
 
 ## Usage
 
