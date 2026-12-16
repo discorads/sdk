@@ -1,6 +1,6 @@
 en:
   docs: Docs
-  beta: Private beta. The package is not on npm yet and the API opens with the first partner bots.
+  beta: Private beta. The package is on npm under the beta tag, and the API opens with the first partner bots.
   other_lang: Français
   other_lang_code: fr
   theme: Switch between light and dark
@@ -70,7 +70,7 @@ en:
   explorer_down_text: Your bot keeps working. The SDK gave up after 2 seconds.
 fr:
   docs: Docs
-  beta: Bêta privée. Le paquet n'est pas encore sur npm et l'API ouvre avec les premiers bots partenaires.
+  beta: Bêta privée. Le paquet est sur npm avec le tag beta, et l'API ouvre avec les premiers bots partenaires.
   other_lang: English
   other_lang_code: en
   theme: Basculer entre clair et sombre
