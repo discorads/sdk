@@ -24,6 +24,7 @@ description: Les routes derrière le SDK, pour les bots écrits dans un autre la
 | `PUT` | `/sdk/v1/guilds/:guildId` | Réactiver les pubs |
 | `POST` | `/sdk/v1/guilds/:guildId/ads` | Demander une pub |
 | `POST` | `/sdk/v1/ads/:adId/delivered` | Confirmer qu'une pub a été postée |
+| `POST` | `/sdk/v1/ads/:adId/removed` | Signaler supprimé le message d'une pub terminée |
 
 ## Demander une pub
 
@@ -56,9 +57,13 @@ Une pub est disponible :
   "ad": {
     "id": "ad_8f2c",
     "sandbox": false,
-    "message": { "embeds": [], "components": [] }
+    "message": { "embeds": [], "components": [] },
+    "endsAt": "2026-12-17T11:00:00.000Z"
   },
-  "retryAfterSeconds": 60
+  "retryAfterSeconds": 60,
+  "endedAds": [
+    { "id": "ad_71d0", "messageId": "1300000000000000000", "channelId": "1200000000000000000" }
+  ]
 }
 ```
 
@@ -69,6 +74,8 @@ Pas de pub, ce qui reste un `200` :
 ```
 
 `retryAfterSeconds` dit combien de temps attendre avant de redemander une pub pour ce serveur : jusqu'à 60 secondes après une pub, 15 secondes quand il n'y en a aucune à afficher (`NO_FILL`).
+
+`endsAt` est la fin de la pub ; la pub du bac à sable n'en a pas. `endedAds` liste les pubs de votre bot terminées sur ce serveur dont le message n'a pas encore été signalé supprimé, 20 au plus par réponse. Les deux ne viennent qu'avec une clé live, et `endedAds` vient avec ou sans pub.
 
 ## Désactiver et réactiver les pubs
 
@@ -86,6 +93,14 @@ Un serveur que DiscorAds n'a jamais vu répond `200` avec `"enabled": true` et `
 POST /sdk/v1/ads/ad_8f2c/delivered
 
 { "messageId": "1300000000000000000", "channelId": "1200000000000000000" }
+```
+
+## Signaler un message supprimé
+
+Une fois supprimé le message d'une pub listée dans `endedAds`, signalez-le pour qu'il quitte la liste. La route répond `204`, ne prend pas de corps et peut être répétée. Une pub encore en cours répond `404`.
+
+```http
+POST /sdk/v1/ads/ad_71d0/removed
 ```
 
 ## Statuts d'erreur

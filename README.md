@@ -29,6 +29,18 @@ The server context is optional; DiscorAds uses it to recognise the server, so no
 administrator has anything to set up. An administrator can only turn sponsored messages off for
 their server, and back on.
 
+When an ad ends, its message should leave the channel. Each ad request also tells which ads of
+your bot ended on the server; delete their messages, then report them:
+
+```ts
+for (const ended of discorads.guild(guild.id).takeEndedAds()) {
+  // delete ended.messageId in ended.channelId, then:
+  await ended.confirmRemoved();
+}
+```
+
+`sendAd` from `@discorads/sdk/discordjs` does this for you.
+
 No call ever throws. When there is no ad to show, `result.error.code` says why
 (`COOLDOWN_ACTIVE`, `NO_FILL`, `GUILD_NOT_ENABLED`, ...) and `retryAfterSeconds`
 says when to ask again.

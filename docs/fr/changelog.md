@@ -5,6 +5,11 @@ title: Journal des versions
 description: Ce qui a changé dans chaque version du paquet.
 ---
 
+## Non publié
+
+- Les messages des pubs terminées sont supprimés. `sendAd` les supprime en arrière-plan, puis les signale à DiscorAds ; une permission manquante ne fait jamais échouer la pub en cours d'envoi. Sans discord.js, `GuildClient.takeEndedAds()` les renvoie, listées par l'API même sans pub à poster, et `EndedAd.confirmRemoved()` signale chacune supprimée.
+- `Ad.endsAt` indique la fin d'une pub, avec une clé live.
+
 ## 0.1.0-beta.1
 
 - Première version publiée par le workflow de publication. Le code est le même que celui de la 0.1.0-beta.0.

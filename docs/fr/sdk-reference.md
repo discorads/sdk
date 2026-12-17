@@ -31,8 +31,11 @@ new DiscorAdsClient(options)
 | `disable()` | `Result<void>` | Désactiver les pubs |
 | `enable()` | `Result<Guild>` | Réactiver les pubs |
 | `requestAd(options?)` | `Result<Ad>` | Demander une pub à poster |
+| `takeEndedAds()` | `EndedAd[]` | Les pubs terminées dont supprimer le message, chacune donnée une fois |
 
 `requestAd` accepte `RequestAdOptions` : le contexte du serveur, envoyé à DiscorAds, et `nsfw`, qui reste dans le SDK. Un texte plus long que ce que l'API accepte est coupé avant l'envoi. Voir [Les serveurs et leur interrupteur]({{ '/fr/server-off-switch/' | relative_url }}).
+
+`takeEndedAds` renvoie les pubs que l'API a listées comme terminées dans ses réponses à `requestAd`, avec ou sans pub à poster. Supprimez chaque message, puis appelez `confirmRemoved()`. Voir [Supprimer les pubs terminées]({{ '/fr/show-an-ad/' | relative_url }}).
 
 ## Result
 
@@ -57,7 +60,13 @@ interface Ad {
   id: string;
   message: AdMessage;
   sandbox: boolean;
+  endsAt?: string;
   confirm(delivery: AdDelivery): Promise<Result<void>>;
+}
+
+interface EndedAd extends AdDelivery {
+  id: string;
+  confirmRemoved(): Promise<Result<void>>;
 }
 
 interface AdMessage {
@@ -100,7 +109,7 @@ Importées depuis `@discorads/sdk/discordjs`.
 
 | Export | Rôle |
 | --- | --- |
-| `sendAd(discorads, interaction)` | Demander une pub avec le contexte du serveur, la poster en suivi, la confirmer. Renvoie `Result<AdDelivery>` |
+| `sendAd(discorads, interaction)` | Demander une pub avec le contexte du serveur, la poster en suivi, la confirmer. Supprime les pubs terminées en arrière-plan. Renvoie `Result<AdDelivery>` |
 | `discoradsCommand` | La commande `/discorads` à enregistrer : `status`, `enable`, `disable` |
 | `handleInteraction(discorads, interaction)` | Répond à `/discorads`. Renvoie `Result<boolean>`, `false` pour toute autre interaction |
 

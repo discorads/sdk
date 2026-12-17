@@ -46,7 +46,7 @@ tests/
 | `HttpClient`      | base URL, timeout, `fetch`                      | Sends, retries and checks every call of one API.      |
 | `BackendClient`   | the API key                                     | Extends `HttpClient`: says how the backend is called. |
 | `DiscorAdsClient` | a `BackendClient`, one `GuildClient` per server | The entry a bot holds.                                |
-| `GuildClient`     | the `HttpClient`, the server, its wait, ended   | The operations of one server; remembers its wait.     |
+| `GuildClient`     | the `HttpClient`, the server, wait, ended ads   | The operations of one server; remembers its wait.     |
 | `ServerCommand`   | a `GuildClient`, the member's texts             | Runs a subcommand and builds its card.                |
 
 `DiscorAdsClient` composes the others: it builds the `BackendClient` once and hands it to every
