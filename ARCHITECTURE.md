@@ -23,11 +23,11 @@ src/
     discorads.schema.ts         Application, and the `me` endpoint
     backend.client.ts           BackendClient: the DiscorAds backend, identified by the API key
   guilds/                       one Discord server
-    guild.client.ts             GuildClient: enable, get, disable, requestAd, and the wait between ads
-    guild.schema.ts             Guild, GuildContext, Ad and their endpoints
+    guild.client.ts             GuildClient: enable, get, disable, requestAd, takeEndedAds, the wait
+    guild.schema.ts             Guild, GuildContext, Ad, EndedAd and their endpoints
   discordjs/                    adapter for discord.js, published as @discorads/sdk/discordjs
     index.ts                    public entry of the adapter
-    ad.sender.ts                sendAd: posts an ad after an interaction and confirms it
+    ad.sender.ts                sendAd: posts an ad and confirms it, deletes the ads that ended
     card.renderer.ts            Card, and how it is rendered (Components V2)
     command/                    the /discorads command
       command.definition.ts     the command as Discord registers it, and its menu identifiers
@@ -46,7 +46,7 @@ tests/
 | `HttpClient`      | base URL, timeout, `fetch`                      | Sends, retries and checks every call of one API.      |
 | `BackendClient`   | the API key                                     | Extends `HttpClient`: says how the backend is called. |
 | `DiscorAdsClient` | a `BackendClient`, one `GuildClient` per server | The entry a bot holds.                                |
-| `GuildClient`     | the `HttpClient`, the server, its wait          | The operations of one server; remembers its wait.     |
+| `GuildClient`     | the `HttpClient`, the server, its wait, ended   | The operations of one server; remembers its wait.     |
 | `ServerCommand`   | a `GuildClient`, the member's texts             | Runs a subcommand and builds its card.                |
 
 `DiscorAdsClient` composes the others: it builds the `BackendClient` once and hands it to every

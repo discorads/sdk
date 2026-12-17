@@ -1,6 +1,6 @@
 import type { InteractionReplyOptions, RepliableInteraction } from 'discord.js';
 import { fail, failFrom, ok } from '../core/result.js';
-import type { AdDelivery, DiscorAdsClient, GuildContext, Result } from '../index.js';
+import type { AdDelivery, DiscorAdsClient, EndedAd, GuildContext, Result } from '../index.js';
 
 function isAgeRestricted(interaction: RepliableInteraction): boolean {
   const channel = interaction.channel;
@@ -19,7 +19,39 @@ function guildContext({
   };
 }
 
-/** Posts a sponsored message as a follow-up to an interaction the bot has already answered. */
+const MESSAGE_GONE_CODES: ReadonlySet<unknown> = new Set([10003, 10008]);
+
+function isMessageGone(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    MESSAGE_GONE_CODES.has(Reflect.get(error, 'code'))
+  );
+}
+
+async function deleteMessage(
+  interaction: RepliableInteraction,
+  { channelId, messageId }: EndedAd,
+): Promise<boolean> {
+  try {
+    await interaction.client.rest.delete(`/channels/${channelId}/messages/${messageId}`);
+    return true;
+  } catch (error) {
+    return isMessageGone(error);
+  }
+}
+
+async function removeEndedAds(interaction: RepliableInteraction, ads: EndedAd[]): Promise<void> {
+  await Promise.all(
+    ads.map(async (ad) => {
+      if (await deleteMessage(interaction, ad)) {
+        await ad.confirmRemoved();
+      }
+    }),
+  );
+}
+
+/** Posts an ad as a follow-up to an answered interaction, and deletes the ads that ended. */
 export async function sendAd(
   client: DiscorAdsClient,
   interaction: RepliableInteraction,
@@ -27,9 +59,12 @@ export async function sendAd(
   if (!interaction.inGuild()) {
     return fail('CHANNEL_NOT_ELIGIBLE', 'Ads are only shown on servers.');
   }
-  const requested = await client
-    .guild(interaction.guildId)
-    .requestAd({ nsfw: isAgeRestricted(interaction), ...guildContext(interaction) });
+  const guild = client.guild(interaction.guildId);
+  const requested = await guild.requestAd({
+    nsfw: isAgeRestricted(interaction),
+    ...guildContext(interaction),
+  });
+  void removeEndedAds(interaction, guild.takeEndedAds());
   if (!requested.success) {
     return requested;
   }

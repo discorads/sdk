@@ -8,6 +8,7 @@ import type {
 export interface Recorded {
   followUps: unknown[];
   replies: unknown[];
+  deleted: string[];
 }
 
 /** The server as discord.js holds it in its cache. */
@@ -25,6 +26,8 @@ export interface InteractionShape {
   nsfw?: boolean;
   locale?: string;
   refuse?: boolean;
+  deleteErrorCode?: number;
+  deleteHangs?: boolean;
 }
 
 const GUILD: CachedGuild = {
@@ -42,6 +45,17 @@ function base(shape: InteractionShape, recorded: Recorded) {
     bucket.push(payload);
     return { id: 'message_1', channelId: 'channel_1' };
   };
+  const deleteMessage = async (route: string) => {
+    if (shape.deleteHangs) {
+      return new Promise<never>(() => {});
+    }
+    if (shape.deleteErrorCode !== undefined) {
+      throw Object.assign(new Error('Discord refused the deletion'), {
+        code: shape.deleteErrorCode,
+      });
+    }
+    recorded.deleted.push(route);
+  };
   return {
     guildId,
     guild: shape.guild === undefined ? GUILD : shape.guild,
@@ -51,13 +65,14 @@ function base(shape: InteractionShape, recorded: Recorded) {
     inGuild: () => guildId !== null,
     isChatInputCommand: () => false,
     isStringSelectMenu: () => false,
+    client: { rest: { delete: deleteMessage } },
     followUp: answer(recorded.followUps),
     reply: answer(recorded.replies),
   };
 }
 
 function emptyRecord(): Recorded {
-  return { followUps: [], replies: [] };
+  return { followUps: [], replies: [], deleted: [] };
 }
 
 /** A fake of an interaction the bot has already answered. */

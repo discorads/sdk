@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { type ApiServer, startApiServer } from '../../tests/support/api-server.js';
-import { AD } from '../../tests/support/fixtures.js';
+import { AD, ENDED_AD } from '../../tests/support/fixtures.js';
 import { DiscorAdsClient } from '../index.js';
 
 let api: ApiServer;
@@ -268,5 +268,100 @@ describe('confirming an ad', () => {
       path: '/sdk/v1/ads/ad_1/delivered',
       body: { messageId: 'msg_1', channelId: 'chan_1' },
     });
+  });
+});
+
+describe('ads that ended', () => {
+  test('tells when an ad ends', async () => {
+    api.reply(() => ({ body: { ad: { ...AD, endsAt: '2026-12-17T11:00:00.000Z' } } }));
+
+    const result = await client.guild('guild_1').requestAd();
+
+    expect(result).toMatchObject({ success: true, data: { endsAt: '2026-12-17T11:00:00.000Z' } });
+  });
+
+  test('hands out the ended ads the API listed with an ad, once', async () => {
+    api.reply(() => ({ body: { ad: AD, endedAds: [ENDED_AD] } }));
+    const guild = client.guild('guild_1');
+    await guild.requestAd();
+
+    const first = guild.takeEndedAds();
+    const second = guild.takeEndedAds();
+
+    expect(first).toMatchObject([ENDED_AD]);
+    expect(second).toEqual([]);
+  });
+
+  test('hands out the ended ads the API listed when there is no ad to post', async () => {
+    api.reply(() => ({
+      body: { ad: null, reason: 'GUILD_NOT_ENABLED', endedAds: [ENDED_AD] },
+    }));
+    const guild = client.guild('guild_1');
+
+    const result = await guild.requestAd();
+
+    expect(result).toMatchObject({ success: false, error: { code: 'GUILD_NOT_ENABLED' } });
+    expect(guild.takeEndedAds()).toMatchObject([ENDED_AD]);
+  });
+
+  test('lists an ended ad once when the API lists it again before it is handed out', async () => {
+    api.reply(() => ({ body: { ad: null, reason: 'NO_FILL', endedAds: [ENDED_AD] } }));
+    const guild = client.guild('guild_1');
+    await guild.requestAd();
+    await guild.requestAd();
+
+    expect(guild.takeEndedAds()).toHaveLength(1);
+  });
+
+  test('hands out nothing when the API lists no ended ad', async () => {
+    api.reply(() => ({ body: { ad: AD } }));
+    const guild = client.guild('guild_1');
+    await guild.requestAd();
+
+    expect(guild.takeEndedAds()).toEqual([]);
+  });
+
+  test('reports the message of an ended ad deleted', async () => {
+    api.reply((request) =>
+      request.path.endsWith('/ads')
+        ? { body: { ad: null, reason: 'NO_FILL', endedAds: [ENDED_AD] } }
+        : { status: 204 },
+    );
+    const guild = client.guild('guild_1');
+    await guild.requestAd();
+    const [ended] = guild.takeEndedAds();
+
+    const removed = await ended?.confirmRemoved();
+
+    expect(removed).toEqual({ success: true, data: undefined });
+    expect(api.requests[1]).toEqual({
+      method: 'POST',
+      path: '/sdk/v1/ads/ad_0/removed',
+      authorization: 'Bearer da_test_key',
+      body: undefined,
+    });
+  });
+
+  test('returns the failure when the API cannot record the deletion', async () => {
+    api.reply((request) =>
+      request.path.endsWith('/ads')
+        ? { body: { ad: null, reason: 'NO_FILL', endedAds: [ENDED_AD] } }
+        : { status: 500 },
+    );
+    const guild = client.guild('guild_1');
+    await guild.requestAd();
+    const [ended] = guild.takeEndedAds();
+
+    const removed = await ended?.confirmRemoved();
+
+    expect(removed).toMatchObject({ success: false, error: { code: 'SERVER_ERROR' } });
+  });
+
+  test('rejects an ended ad the API describes without its message', async () => {
+    api.reply(() => ({ body: { ad: AD, endedAds: [{ id: 'ad_0' }] } }));
+
+    const result = await client.guild('guild_1').requestAd();
+
+    expect(result).toMatchObject({ success: false, error: { code: 'INVALID_RESPONSE' } });
   });
 });
