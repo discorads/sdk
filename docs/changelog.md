@@ -5,7 +5,7 @@ title: Changelog
 description: What changed in each version of the package.
 ---
 
-## Unreleased
+## 0.1.0-beta.2
 
 - The messages of ended ads are deleted. `sendAd` deletes them in the background, then reports them to DiscorAds; a missing permission never makes the ad being posted fail. Without discord.js, `GuildClient.takeEndedAds()` returns them, listed by the API even when there is no ad to post, and `EndedAd.confirmRemoved()` reports each one deleted.
 - `Ad.endsAt` tells when an ad ends, with a live key.
