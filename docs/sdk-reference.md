@@ -31,8 +31,11 @@ new DiscorAdsClient(options)
 | `disable()` | `Result<void>` | Turn ads off |
 | `enable()` | `Result<Guild>` | Turn ads back on |
 | `requestAd(options?)` | `Result<Ad>` | Ask for an ad to post |
+| `takeEndedAds()` | `EndedAd[]` | The ended ads whose message to delete, each handed out once |
 
 `requestAd` accepts `RequestAdOptions`: the server context, sent to DiscorAds, and `nsfw`, which stays in the SDK. A text longer than the API takes is cut before it is sent. See [Servers and their off switch]({{ '/server-off-switch/' | relative_url }}).
+
+`takeEndedAds` returns the ads the API listed as ended in its answers to `requestAd`, with or without an ad to post. Delete each message, then call `confirmRemoved()`. See [Delete the ads that ended]({{ '/show-an-ad/' | relative_url }}).
 
 ## Result
 
@@ -57,7 +60,13 @@ interface Ad {
   id: string;
   message: AdMessage;
   sandbox: boolean;
+  endsAt?: string;
   confirm(delivery: AdDelivery): Promise<Result<void>>;
+}
+
+interface EndedAd extends AdDelivery {
+  id: string;
+  confirmRemoved(): Promise<Result<void>>;
 }
 
 interface AdMessage {
@@ -100,7 +109,7 @@ Imported from `@discorads/sdk/discordjs`.
 
 | Export | Purpose |
 | --- | --- |
-| `sendAd(discorads, interaction)` | Ask for an ad with the server context, post it as a follow-up, confirm it. Returns `Result<AdDelivery>` |
+| `sendAd(discorads, interaction)` | Ask for an ad with the server context, post it as a follow-up, confirm it. Deletes the ads that ended in the background. Returns `Result<AdDelivery>` |
 | `discoradsCommand` | The `/discorads` command to register: `status`, `enable`, `disable` |
 | `handleInteraction(discorads, interaction)` | Answers `/discorads`. Returns `Result<boolean>`, `false` for any other interaction |
 

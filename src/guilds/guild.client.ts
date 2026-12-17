@@ -3,6 +3,7 @@ import { fail, type NoAdReason, ok, type Result } from '../core/result.js';
 import {
   type Ad,
   type AdAnswer,
+  type EndedAd,
   GUILD_CONTEXT_MAX_LENGTHS,
   type Guild,
   type GuildContext,
@@ -36,10 +37,11 @@ interface Wait {
   until: number;
 }
 
-/** One Discord server: its on and off switch, and its ads within the wait the API sets. */
+/** One Discord server: its on and off switch, its ads within the wait, the ads that ended. */
 export class GuildClient {
   private readonly params: { guildId: string };
   private wait: Wait | undefined;
+  private readonly endedAds = new Map<string, EndedAd>();
 
   constructor(
     private readonly http: HttpClient,
@@ -84,7 +86,30 @@ export class GuildClient {
       params: this.params,
       body: contextBody(options),
     });
-    return answer.success ? this.toAd(answer.data) : answer;
+    if (!answer.success) {
+      return answer;
+    }
+    this.keepEndedAds(answer.data.endedAds ?? []);
+    return this.toAd(answer.data);
+  }
+
+  /** Hands out, once each, the ended ads the API listed whose message the bot should delete. */
+  takeEndedAds(): EndedAd[] {
+    const taken = [...this.endedAds.values()];
+    this.endedAds.clear();
+    return taken;
+  }
+
+  private keepEndedAds(listed: NonNullable<AdAnswer['endedAds']>): void {
+    for (const { id, messageId, channelId } of listed) {
+      this.endedAds.set(id, {
+        id,
+        messageId,
+        channelId,
+        confirmRemoved: () =>
+          this.http.call(guildEndpoints.confirmRemoved, { params: { adId: id }, body: undefined }),
+      });
+    }
   }
 
   private toAd({ ad, reason, retryAfterSeconds }: AdAnswer): Result<Ad> {

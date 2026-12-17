@@ -37,6 +37,31 @@ await result.data.confirm({ messageId: sent.id, channelId: sent.channelId });
 
 Confirming tells DiscorAds the ad is really on screen. An ad that is not confirmed within two minutes is cancelled and its budget goes back to the advertiser. Confirming twice changes nothing.
 
+## Delete the ads that ended
+
+An ad runs for a set time, given in `result.data.endsAt`. Once it has ended, its clicks are no longer paid and its message should leave the channel. With a live key, each answer to `requestAd()` lists the ads of your bot that ended on that server and whose message is still there, even when there is no new ad to post. Take them from the `GuildClient`, delete each message, then report it. With discord.js (`Routes` and `RESTJSONErrorCodes` come from `discord.js`):
+
+```ts
+const guild = discorads.guild(guildId);
+const result = await guild.requestAd();
+
+const gone = [RESTJSONErrorCodes.UnknownMessage, RESTJSONErrorCodes.UnknownChannel];
+for (const ended of guild.takeEndedAds()) {
+  const deleted = await client.rest
+    .delete(Routes.channelMessage(ended.channelId, ended.messageId))
+    .then(() => true, (error) => gone.includes(error.code));
+  if (deleted) {
+    await ended.confirmRemoved();
+  }
+}
+```
+
+`takeEndedAds()` hands each ad out once. An ad you do not report stays listed in the next answers, so a message you could not delete comes back later. A message, or a channel, someone already deleted counts as deleted: report it. Reporting twice changes nothing.
+
+Your bot deletes its own message: it only needs to see the channel, not **Manage Messages**. Delete with the bot token: the token of an interaction only lasts 15 minutes, and an ad usually runs longer.
+
+`sendAd` from `@discorads/sdk/discordjs` does all of this for you, in the background: the ad being posted never waits for it, and a missing permission never makes it fail.
+
 ## Pace
 
 {% include pace-example.html %}

@@ -1,7 +1,7 @@
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { type ApiServer, startApiServer } from '../../tests/support/api-server.js';
 import { answeredInteraction } from '../../tests/support/discord-interactions.js';
-import { AD } from '../../tests/support/fixtures.js';
+import { AD, ENDED_AD } from '../../tests/support/fixtures.js';
 import { DiscorAdsClient } from '../index.js';
 import { sendAd } from './index.js';
 
@@ -100,5 +100,118 @@ describe('sending an ad after an interaction', () => {
     const result = await sendAd(client, interaction);
 
     expect(result).toMatchObject({ success: false, error: { code: 'NOT_FOUND' } });
+  });
+});
+
+describe('deleting the ads that ended', () => {
+  const ENDED_ROUTE = '/channels/channel_0/messages/message_0';
+
+  function answerWith(answer: Record<string, unknown>, removedStatus = 204) {
+    api.reply((request) =>
+      request.path.endsWith('/removed')
+        ? { status: removedStatus }
+        : request.path.endsWith('/ads')
+          ? { body: { ...answer, endedAds: [ENDED_AD] } }
+          : { status: 204 },
+    );
+  }
+
+  function removedPaths(): string[] {
+    return api.requests.map((request) => request.path).filter((path) => path.endsWith('/removed'));
+  }
+
+  test('deletes the message of an ended ad and reports it, beside the new ad', async () => {
+    answerWith({ ad: AD });
+    const { interaction, recorded } = answeredInteraction();
+
+    const result = await sendAd(client, interaction);
+
+    expect(result.success).toBe(true);
+    expect(recorded.followUps).toEqual([AD.message]);
+    await vi.waitFor(() => expect(removedPaths()).toEqual(['/sdk/v1/ads/ad_0/removed']));
+    expect(recorded.deleted).toEqual([ENDED_ROUTE]);
+  });
+
+  test('deletes the message of an ended ad when there is no ad to post', async () => {
+    answerWith({ ad: null, reason: 'GUILD_NOT_ENABLED' });
+    const { interaction, recorded } = answeredInteraction();
+
+    const result = await sendAd(client, interaction);
+
+    expect(result).toMatchObject({ success: false, error: { code: 'GUILD_NOT_ENABLED' } });
+    expect(recorded.followUps).toEqual([]);
+    await vi.waitFor(() => expect(removedPaths()).toEqual(['/sdk/v1/ads/ad_0/removed']));
+    expect(recorded.deleted).toEqual([ENDED_ROUTE]);
+  });
+
+  test('posts the new ad without waiting for Discord to delete the old one', async () => {
+    answerWith({ ad: AD });
+    const { interaction, recorded } = answeredInteraction({ deleteHangs: true });
+
+    const result = await sendAd(client, interaction);
+
+    expect(result.success).toBe(true);
+    expect(recorded.followUps).toEqual([AD.message]);
+    expect(removedPaths()).toEqual([]);
+  });
+
+  test('reports a message someone already deleted as removed', async () => {
+    answerWith({ ad: null, reason: 'NO_FILL' });
+    const { interaction } = answeredInteraction({ deleteErrorCode: 10008 });
+
+    await sendAd(client, interaction);
+
+    await vi.waitFor(() => expect(removedPaths()).toEqual(['/sdk/v1/ads/ad_0/removed']));
+  });
+
+  test('reports a message whose channel was deleted as removed', async () => {
+    answerWith({ ad: null, reason: 'NO_FILL' });
+    const { interaction } = answeredInteraction({ deleteErrorCode: 10003 });
+
+    await sendAd(client, interaction);
+
+    await vi.waitFor(() => expect(removedPaths()).toEqual(['/sdk/v1/ads/ad_0/removed']));
+  });
+
+  test.each([
+    ['the bot lacks a permission', 50013],
+    ['the bot cannot see the channel', 50001],
+  ])('keeps the ad listed and still posts the new one when %s', async (_, code) => {
+    answerWith({ ad: AD });
+    const { interaction, recorded } = answeredInteraction({ deleteErrorCode: code });
+
+    const result = await sendAd(client, interaction);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(result.success).toBe(true);
+    expect(recorded.followUps).toEqual([AD.message]);
+    expect(removedPaths()).toEqual([]);
+  });
+
+  test('still posts the new ad when the API cannot record the deletion', async () => {
+    answerWith({ ad: AD }, 500);
+    const { interaction, recorded } = answeredInteraction();
+
+    const result = await sendAd(client, interaction);
+
+    expect(result).toEqual({
+      success: true,
+      data: { messageId: 'message_1', channelId: 'channel_1' },
+    });
+    await vi.waitFor(() => expect(removedPaths()).toHaveLength(2));
+    expect(recorded.deleted).toEqual([ENDED_ROUTE]);
+  });
+
+  test('deletes nothing when the API sends no ended ad', async () => {
+    api.reply((request) =>
+      request.path.endsWith('/ads') ? { body: { ad: AD } } : { status: 204 },
+    );
+    const { interaction, recorded } = answeredInteraction();
+
+    await sendAd(client, interaction);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(recorded.deleted).toEqual([]);
+    expect(removedPaths()).toEqual([]);
   });
 });

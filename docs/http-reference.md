@@ -24,6 +24,7 @@ description: The routes behind the SDK, for bots written in another language.
 | `PUT` | `/sdk/v1/guilds/:guildId` | Turn ads back on |
 | `POST` | `/sdk/v1/guilds/:guildId/ads` | Ask for an ad |
 | `POST` | `/sdk/v1/ads/:adId/delivered` | Confirm an ad was posted |
+| `POST` | `/sdk/v1/ads/:adId/removed` | Report the message of an ended ad deleted |
 
 ## Ask for an ad
 
@@ -56,9 +57,13 @@ An ad is available:
   "ad": {
     "id": "ad_8f2c",
     "sandbox": false,
-    "message": { "embeds": [], "components": [] }
+    "message": { "embeds": [], "components": [] },
+    "endsAt": "2026-12-17T11:00:00.000Z"
   },
-  "retryAfterSeconds": 60
+  "retryAfterSeconds": 60,
+  "endedAds": [
+    { "id": "ad_71d0", "messageId": "1300000000000000000", "channelId": "1200000000000000000" }
+  ]
 }
 ```
 
@@ -69,6 +74,8 @@ No ad, which is still a `200`:
 ```
 
 `retryAfterSeconds` is how long to wait before asking again for this server: up to 60 seconds after an ad, 15 seconds when there is none to show (`NO_FILL`).
+
+`endsAt` is when the ad ends; the sandbox ad has none. `endedAds` lists the ads of your bot that ended on this server and whose message was not reported deleted yet, at most 20 per answer. Both come with live keys only, and `endedAds` comes with or without an ad.
 
 ## Turn ads off and back on
 
@@ -86,6 +93,14 @@ A server DiscorAds has never seen answers `200` with `"enabled": true` and `"dis
 POST /sdk/v1/ads/ad_8f2c/delivered
 
 { "messageId": "1300000000000000000", "channelId": "1200000000000000000" }
+```
+
+## Report a deleted message
+
+Once the message of an ad listed in `endedAds` is deleted, report it so that it leaves the list. It answers `204`, takes no body and can be repeated. An ad still running answers `404`.
+
+```http
+POST /sdk/v1/ads/ad_71d0/removed
 ```
 
 ## Error statuses

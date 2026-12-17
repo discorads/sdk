@@ -34,7 +34,14 @@ export interface Ad {
   id: string;
   message: AdMessage;
   sandbox: boolean;
+  endsAt?: string | undefined;
   confirm(delivery: AdDelivery): Promise<Result<void>>;
+}
+
+/** A posted ad that ended: its message to delete, with the call that reports it deleted. */
+export interface EndedAd extends AdDelivery {
+  id: string;
+  confirmRemoved(): Promise<Result<void>>;
 }
 
 /** Options of a single ad request: the server context, and whether the channel is age-restricted. */
@@ -70,9 +77,20 @@ const adDeliverySchema: Schema<AdDelivery> = schema.object({
   channelId: schema.string(),
 });
 
+const endedAdSchema = schema.object({
+  id: schema.string(),
+  messageId: schema.string(),
+  channelId: schema.string(),
+});
+
 const adAnswerSchema = schema.object({
   ad: schema.nullable(
-    schema.object({ id: schema.string(), message: adMessageSchema, sandbox: schema.boolean() }),
+    schema.object({
+      id: schema.string(),
+      message: adMessageSchema,
+      sandbox: schema.boolean(),
+      endsAt: schema.optional(schema.string()),
+    }),
   ),
   reason: schema.optional(
     schema.oneOf<NoAdReason>([
@@ -83,12 +101,13 @@ const adAnswerSchema = schema.object({
     ]),
   ),
   retryAfterSeconds: schema.optional(schema.number()),
+  endedAds: schema.optional(schema.array(endedAdSchema)),
 });
 
-/** The answer to an ad request: an ad, or the reason there is none, and how long to wait. */
+/** The answer to an ad request: an ad or why there is none, how long to wait, what ended. */
 export type AdAnswer = Infer<typeof adAnswerSchema>;
 
-/** The endpoints of one server: its on and off switch, and its ads. */
+/** The endpoints of one server: its on and off switch, its ads and their end. */
 export const guildEndpoints = {
   enable: endpoint({
     method: 'PUT',
@@ -122,6 +141,13 @@ export const guildEndpoints = {
     method: 'POST',
     path: '/sdk/v1/ads/:adId/delivered',
     input: adDeliverySchema,
+    output: schema.nothing(),
+    retry: true,
+  }),
+  confirmRemoved: endpoint({
+    method: 'POST',
+    path: '/sdk/v1/ads/:adId/removed',
+    input: schema.nothing(),
     output: schema.nothing(),
     retry: true,
   }),
