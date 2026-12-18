@@ -1,8 +1,13 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import type {
+  InteractionEditReplyOptions,
+  InteractionReplyOptions,
+  MessageCreateOptions,
+} from 'discord.js';
+import { afterEach, beforeEach, describe, expect, expectTypeOf, test, vi } from 'vitest';
 import { type ApiServer, startApiServer } from '../../tests/support/api-server.js';
 import { answeredInteraction } from '../../tests/support/discord-interactions.js';
 import { AD, ENDED_AD } from '../../tests/support/fixtures.js';
-import { DiscorAdsClient } from '../index.js';
+import { type AdMessage, DiscorAdsClient } from '../index.js';
 import { sendAd } from './index.js';
 
 let api: ApiServer;
@@ -213,5 +218,13 @@ describe('deleting the ads that ended', () => {
 
     expect(recorded.deleted).toEqual([]);
     expect(removedPaths()).toEqual([]);
+  });
+});
+
+describe('the message of an ad', () => {
+  test('is taken as it is by the discord.js calls that post a message', () => {
+    expectTypeOf<AdMessage>().toExtend<InteractionReplyOptions>();
+    expectTypeOf<AdMessage>().toExtend<InteractionEditReplyOptions>();
+    expectTypeOf<AdMessage>().toExtend<MessageCreateOptions>();
   });
 });

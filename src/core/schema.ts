@@ -21,6 +21,8 @@ export const schema = {
   string: () => define<string>((value) => typeof value === 'string'),
   number: () => define<number>((value) => typeof value === 'number' && Number.isFinite(value)),
   boolean: () => define<boolean>((value) => typeof value === 'boolean'),
+  literal: <T extends string | number | boolean>(expected: T) =>
+    define<T>((value) => value === expected),
   nothing: () => define<undefined>((value) => value === undefined),
   record: () => define<Record<string, unknown>>(isRecord),
   oneOf: <T extends string>(values: readonly T[]) =>

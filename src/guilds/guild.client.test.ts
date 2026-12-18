@@ -241,6 +241,46 @@ describe('requesting an ad', () => {
     expect(api.requests).toHaveLength(1);
   });
 
+  test('keeps what an embed holds beyond the fields the SDK checks', async () => {
+    const embed = { ...AD.message.embeds[0], video: { url: 'https://acme.dev/demo.mp4' } };
+    const ad = { ...AD, message: { ...AD.message, embeds: [embed] } };
+    api.reply(() => ({ body: { ad } }));
+
+    const result = await client.guild('guild_1').requestAd();
+
+    expect(result).toMatchObject({ success: true, data: { message: { embeds: [embed] } } });
+  });
+
+  const [linkRow] = AD.message.components;
+  const linkButton = linkRow?.components[0];
+
+  test.each([
+    {
+      case: 'a button that is not a link',
+      row: { type: 1, components: [{ ...linkButton, style: 1 }] },
+    },
+    {
+      case: 'a component that is not a button',
+      row: { type: 1, components: [{ ...linkButton, type: 3 }] },
+    },
+    { case: 'a row that is not an action row', row: { ...linkRow, type: 2 } },
+  ])('rejects an ad with $case', async ({ row }) => {
+    api.reply(() => ({ body: { ad: { ...AD, message: { ...AD.message, components: [row] } } } }));
+
+    const result = await client.guild('guild_1').requestAd();
+
+    expect(result).toMatchObject({ success: false, error: { code: 'INVALID_RESPONSE' } });
+  });
+
+  test('rejects an ad whose embed has a field of the wrong type', async () => {
+    const embed = { ...AD.message.embeds[0], color: '#815CF0' };
+    api.reply(() => ({ body: { ad: { ...AD, message: { ...AD.message, embeds: [embed] } } } }));
+
+    const result = await client.guild('guild_1').requestAd();
+
+    expect(result).toMatchObject({ success: false, error: { code: 'INVALID_RESPONSE' } });
+  });
+
   test('rejects a payload that is not an ad answer', async () => {
     api.reply(() => ({ body: { unexpected: true } }));
 
