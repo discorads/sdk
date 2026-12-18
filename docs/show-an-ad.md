@@ -12,7 +12,7 @@ description: Request an ad, post it, confirm it, then delete its message once it
 ```ts
 const { channel, guild } = interaction;
 
-const result = await discorads.guild(interaction.guildId).requestAd({
+const result = await discorads.ads.request(interaction.guildId, {
   nsfw: channel !== null && 'nsfw' in channel && channel.nsfw,
   locale: interaction.guildLocale,
   name: guild?.name,
@@ -23,7 +23,7 @@ const result = await discorads.guild(interaction.guildId).requestAd({
 
 Request the ad **after** your bot has answered: the member gets the answer first, and the ad never delays it.
 
-`requestAd()` sends the server context to DiscorAds, which uses it to recognise the server. `nsfw` stays in the SDK: in an age-restricted channel the call fails with `CHANNEL_NOT_ELIGIBLE` without a request. See [Servers and their off switch]({{ '/server-off-switch/' | relative_url }}).
+`ads.request()` sends the server context to DiscorAds, which uses it to recognise the server. `nsfw` stays in the SDK: in an age-restricted channel the call fails with `CHANNEL_NOT_ELIGIBLE` without a request. See [Servers and their off switch]({{ '/server-off-switch/' | relative_url }}).
 
 ## Post
 
@@ -52,19 +52,19 @@ Confirming tells DiscorAds the ad is on screen, and where. An ad not confirmed w
 
 An ad runs until `result.data.endsAt`. Once it has ended, its clicks are no longer paid and its message should leave the channel.
 
-With a live key, each answer to `requestAd()` lists the ads of your bot that ended on that server and whose message was not reported deleted, even when there is no new ad to post. The `GuildClient` keeps them; `takeEndedAds()` hands each one out once. Delete the message, then report it with `confirmRemoved()`. With discord.js:
+With a live key, each answer to `ads.request()` lists the ads of your bot that ended on that server and whose message was not reported deleted, even when there is no new ad to post. The client keeps them per server; `ads.takeEnded(guildId)` hands each one out once. Delete the message, then report it with `confirmRemoved()`. With discord.js:
 
 ```ts
-import { RESTJSONErrorCodes, Routes } from 'discord.js';
+const GONE = [10003, 10008]; // Unknown Channel, Unknown Message
 
-const guild = discorads.guild(guildId);
-const result = await guild.requestAd();
+const result = await discorads.ads.request(guildId);
 
-const gone = [RESTJSONErrorCodes.UnknownMessage, RESTJSONErrorCodes.UnknownChannel];
-for (const ended of guild.takeEndedAds()) {
-  const deleted = await client.rest
-    .delete(Routes.channelMessage(ended.channelId, ended.messageId))
-    .then(() => true, (error) => gone.includes(error.code));
+const guild = await client.guilds.fetch(guildId);
+for (const ended of discorads.ads.takeEnded(guildId)) {
+  const deleted = await guild.channels
+    .fetch(ended.channelId)
+    .then((channel) => (channel?.isTextBased() ? channel.messages.delete(ended.messageId) : undefined))
+    .then(() => true, (error) => GONE.includes(error.code));
   if (deleted) {
     await ended.confirmRemoved();
   }
@@ -75,12 +75,14 @@ for (const ended of guild.takeEndedAds()) {
 - An ad you do not report is listed again in a later answer, so a message you could not delete comes back.
 - Reporting twice changes nothing.
 
-Delete with the token of the bot, through `client.rest`. The token of an interaction expires after 15 minutes, and an ad usually runs longer. Your bot deletes its own message, so it needs to see the channel, not **Manage Messages**.
+Delete through the client of your bot, not through the interaction: the token of an interaction expires after 15 minutes, and an ad usually runs longer. `guild.channels.fetch()` reads the channel from the cache of discord.js when it is there. Your bot deletes its own message, so it needs to see the channel, not **Manage Messages**.
+
+`sendAd()` from `@discorads/sdk/discordjs` does all of this for you, in the background.
 
 ## Pace
 
 {% include pace-example.html %}
 
-You do not need to count: call `requestAd()` after every answer. The API answers with the time to wait before the next ad on that server, `retryAfterSeconds`, and until it is over the `GuildClient` answers from memory, without calling the API.
+You do not need to count: call `ads.request()` after every answer. The API answers with the time to wait before the next ad on that server, `retryAfterSeconds`, and until it is over the client answers from memory, without calling the API.
 
 A server does not get the same ad twice within 10 minutes. When no other ad matches, the answer is `NO_FILL`, with a wait of 15 seconds.

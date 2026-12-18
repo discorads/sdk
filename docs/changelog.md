@@ -7,6 +7,7 @@ description: What changed in each version of the package.
 
 ## 0.1.0-beta.3
 
+- **Breaking:** `GuildClient` and `discorads.guild(id)` are gone. The calls are grouped by resource and take the server they are about: `discorads.ads.request(guildId, context)` and `discorads.ads.takeEnded(guildId)` replace `guild(id).requestAd()` and `guild(id).takeEndedAds()`; `discorads.guilds.get(guildId)`, `enable(guildId)` and `disable(guildId)` replace the methods of the same name. The wait and the ended ads are still kept per server.
 - `initialize(discorads, client)` from `@discorads/sdk/discordjs` registers the `/discorads` command once the client is ready and answers it: no registration code to write. The command is written only when it is missing or differs. `registerCommand: false` leaves the registration to a bot that registers `discoradsCommand` itself.
 - `discoradsCommand` declares `integration_types: [0]`: the command exists on servers that installed the bot.
 - New error code `REGISTRATION_FAILED`.

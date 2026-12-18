@@ -20,7 +20,7 @@ The request went through, but no ad is shown. Your bot has nothing to do.
 | `GUILD_NOT_ENABLED` | An administrator turned sponsored messages off on this server | When the API sets it |
 | `CHANNEL_NOT_ELIGIBLE` | The channel is age-restricted, or the interaction did not happen on a server | — |
 
-While `retryAfterSeconds` runs, the `GuildClient` answers `requestAd()` from memory with the same code, without calling the API.
+While `retryAfterSeconds` runs, the client answers `ads.request()` from memory with the same code, without calling the API.
 
 ## Failures
 

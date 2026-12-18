@@ -23,12 +23,12 @@ Chaque demande de pub porte le contexte du serveur :
 
 DiscorAds reconnaît le serveur à partir de ces champs. Rien n'est envoyé sur ses membres : aucun identifiant d'utilisateur, aucun message, aucune liste de membres.
 
-Chaque champ est facultatif, et un texte plus long est coupé avant l'envoi. `sendAd()` lit les champs dans l'interaction ; quand discord.js n'a pas le serveur en cache, il n'envoie que la langue. Avec le client principal, passez-les à `requestAd()` :
+Chaque champ est facultatif, et un texte plus long est coupé avant l'envoi. `sendAd()` lit les champs dans l'interaction ; quand discord.js n'a pas le serveur en cache, il n'envoie que la langue. Avec le client principal, passez-les à `ads.request()` :
 
 ```ts
 const { channel, guild } = interaction;
 
-const result = await discorads.guild(interaction.guildId).requestAd({
+const result = await discorads.ads.request(interaction.guildId, {
   nsfw: channel !== null && 'nsfw' in channel && channel.nsfw,
   locale: interaction.guildLocale,
   name: guild?.name,
@@ -65,40 +65,39 @@ La commande est une commande globale de votre application, à côté des vôtres
 
 ## Enregistrer la commande vous-même
 
-Un bot qui enregistre ses commandes en écrasant toute la liste, avec `client.application.commands.set()` ou `PUT /applications/{application.id}/commands`, supprime `/discorads` à chaque fois. Ajoutez `discoradsCommand` à la liste et coupez l'enregistrement d'`initialize()` :
+Un bot qui enregistre ses commandes en écrasant toute la liste, avec `client.application.commands.set()`, supprime `/discorads` à chaque fois. Mettez `discoradsCommand` dans la liste que vous passez, et coupez l'enregistrement d'`initialize()` :
 
 ```ts
-import { REST, Routes } from 'discord.js';
+import { Events } from 'discord.js';
 import { discoradsCommand, initialize } from '@discorads/sdk/discordjs';
 
-const rest = new REST().setToken(process.env.DISCORD_TOKEN);
-await rest.put(Routes.applicationCommands(applicationId), {
-  body: [...commands, discoradsCommand],
+client.once(Events.ClientReady, async (ready) => {
+  await ready.application.commands.set([...commands, discoradsCommand]);
 });
 
 initialize(discorads, client, { registerCommand: false });
 ```
 
+`discoradsCommand` est une simple définition de commande : elle va là où vont vos autres commandes, y compris dans un script de déploiement que vous avez déjà.
+
 `initialize()` répond toujours à la commande. Pour router les interactions vous-même sans `initialize()`, appelez `handleInteraction(discorads, interaction)` : voir l'[adaptateur discord.js]({{ '/fr/reference/discordjs/' | relative_url }}#handleinteraction).
 
 ## Sans discord.js
 
-Appelez le client du serveur depuis votre propre commande :
+Appelez `discorads.guilds` depuis votre propre commande :
 
 ```ts
-const guild = discorads.guild(guildId);
-
-await guild.disable();
-await guild.enable();
-const state = await guild.get();
+await discorads.guilds.disable(guildId);
+await discorads.guilds.enable(guildId);
+const state = await discorads.guilds.get(guildId);
 ```
 
-`get()` se résout en `{ guildId, enabled, disabledAt }`. Un serveur que DiscorAds n'a jamais vu est lu comme activé. Désactiver ou réactiver deux fois ne change rien.
+`guilds.get()` se résout en `{ guildId, enabled, disabledAt }`. Un serveur que DiscorAds n'a jamais vu est lu comme activé. Désactiver ou réactiver deux fois ne change rien.
 
 > Réservez votre commande aux administrateurs, par exemple avec `setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)` dans discord.js.
 {: .tip}
 
-Après `disable()`, l'API répond à `requestAd()` pour ce serveur avec `GUILD_NOT_ENABLED`, jusqu'à ce qu'il soit réactivé.
+Après `guilds.disable()`, l'API répond à `ads.request()` pour ce serveur avec `GUILD_NOT_ENABLED`, jusqu'à ce qu'il soit réactivé.
 
 > Un serveur a un interrupteur pour les clés de test et un autre pour les clés live. Voir [Bac à sable]({{ '/fr/sandbox/' | relative_url }}).
 {: .note}

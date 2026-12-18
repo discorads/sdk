@@ -50,11 +50,16 @@
       title:
         en: DiscorAdsClient
         fr: DiscorAdsClient
-    - ref: guild-client
-      url: /reference/guild-client/
+    - ref: ads
+      url: /reference/ads/
       title:
-        en: GuildClient
-        fr: GuildClient
+        en: discorads.ads
+        fr: discorads.ads
+    - ref: guilds
+      url: /reference/guilds/
+      title:
+        en: discorads.guilds
+        fr: discorads.guilds
     - ref: result
       url: /reference/result/
       title:

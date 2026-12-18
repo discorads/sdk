@@ -79,8 +79,8 @@ Demande une pub pour le serveur d'une interaction déjà traitée, la poste en m
 L'appel se déroule dans cet ordre :
 
 1. Hors d'un serveur, il échoue avec `CHANNEL_NOT_ELIGIBLE`.
-2. Il appelle `requestAd()` avec `nsfw` lu dans le salon, et le contexte du serveur lu dans l'interaction : `guildLocale`, et le nom, la description et le nombre de membres quand discord.js a le serveur en cache.
-3. Il lance en arrière-plan la suppression des pubs terminées renvoyées par `takeEndedAds()` : il supprime chaque message avec le jeton du bot et le signale avec `confirmRemoved()`. Un message ou un salon déjà disparu compte comme supprimé. Une suppression qui échoue est laissée à une réponse suivante, et ne fait jamais échouer `sendAd()`.
+2. Il appelle `ads.request()` avec `nsfw` lu dans le salon, et le contexte du serveur lu dans l'interaction : `guildLocale`, et le nom, la description et le nombre de membres quand discord.js a le serveur en cache.
+3. Il lance en arrière-plan la suppression des pubs terminées renvoyées par `ads.takeEnded()` : il supprime chaque message avec le jeton du bot et le signale avec `confirmRemoved()`. Un message ou un salon déjà disparu compte comme supprimé. Une suppression qui échoue est laissée à une réponse suivante, et ne fait jamais échouer `sendAd()`.
 4. Sans pub, il renvoie la raison.
 5. Il poste `ad.message` avec `interaction.followUp()`. Si Discord refuse, il échoue avec `DELIVERY_FAILED`.
 6. Il confirme la pub avec les identifiants du message posté, et les renvoie.

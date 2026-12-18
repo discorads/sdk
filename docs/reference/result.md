@@ -61,7 +61,7 @@ A code that comes from an HTTP status carries `retryAfterSeconds` when the answe
 
 ## Reasons there is no ad
 
-`requestAd()` and `sendAd()` fail with one of these codes when the request went through but no ad is shown. They are regular outcomes: your bot has nothing to do. They form the type `NoAdReason`.
+`ads.request()` and `sendAd()` fail with one of these codes when the request went through but no ad is shown. They are regular outcomes: your bot has nothing to do. They form the type `NoAdReason`.
 
 | Code | Cause | `retryAfterSeconds` |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ A code that comes from an HTTP status carries `retryAfterSeconds` when the answe
 `ErrorCode` is a closed union of strings, so TypeScript checks a `switch` on it:
 
 ```ts
-const result = await discorads.guild(guildId).requestAd();
+const result = await discorads.ads.request(guildId);
 if (!result.success) {
   switch (result.error.code) {
     case 'INVALID_API_KEY':

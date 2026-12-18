@@ -3,7 +3,7 @@ ref: discorads-client
 permalink: /fr/reference/discorads-client/
 redirect_from: /fr/sdk-reference/
 title: DiscorAdsClient
-description: Point d'entrée du SDK. Garde la clé d'API et les réglages réseau, et remet un GuildClient par serveur.
+description: Point d'entrée du SDK. Garde la clé d'API et les réglages réseau, et donne accès aux pubs et à l'interrupteur de chaque serveur.
 ---
 
 ```ts
@@ -32,25 +32,19 @@ const discorads = new DiscorAdsClient({
 });
 ```
 
-## guild()
+## Propriétés
 
-```ts
-guild(guildId: string): GuildClient
-```
-
-Renvoie le client d'un serveur Discord.
-
-| Paramètre | Type | Description |
+| Propriété | Type | Ce qu'elle porte |
 | --- | --- | --- |
-| `guildId` | `string` | Identifiant du serveur, par exemple `interaction.guildId` |
+| `ads` | [`Ads`]({{ '/fr/reference/ads/' | relative_url }}) | `request(guildId)` demande une pub, `takeEnded(guildId)` remet les pubs terminées |
+| `guilds` | [`Guilds`]({{ '/fr/reference/guilds/' | relative_url }}) | `get`, `disable` et `enable` lisent et basculent l'interrupteur d'un serveur |
 
-Le même `guildId` renvoie toujours la même instance, pendant toute la vie du `DiscorAdsClient`. Le délai fixé par l'API et les pubs terminées d'un serveur valent donc pour tous les appelants. L'appel est synchrone et n'envoie aucune requête.
+Chaque appel prend l'identifiant du serveur qu'il concerne, par exemple `interaction.guildId`. Le client garde, par serveur, le délai fixé par l'API et les pubs terminées, pendant toute sa vie : ils valent pour tous les appelants, donc créez un seul `DiscorAdsClient` par processus.
 
 ```ts
-const guild = discorads.guild(interaction.guildId);
+const result = await discorads.ads.request(interaction.guildId);
+await discorads.guilds.disable(interaction.guildId);
 ```
-
-Renvoie un [`GuildClient`]({{ '/fr/reference/guild-client/' | relative_url }}).
 
 ## me()
 

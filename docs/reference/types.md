@@ -15,7 +15,7 @@ import type {
 
 ## Ad
 
-An ad to post, returned by `requestAd()`.
+An ad to post, returned by `ads.request()`.
 
 | Property | Type | Description |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ Where a message was posted. Passed to `Ad.confirm()`, returned by `sendAd()`.
 
 ## EndedAd
 
-A posted ad that ended, returned by `takeEndedAds()`. Extends `AdDelivery`: `messageId` and `channelId` locate the message to delete.
+A posted ad that ended, returned by `ads.takeEnded()`. Extends `AdDelivery`: `messageId` and `channelId` locate the message to delete.
 
 | Property | Type | Description |
 | --- | --- | --- |
@@ -91,7 +91,7 @@ A posted ad that ended, returned by `takeEndedAds()`. Extends `AdDelivery`: `mes
 
 ## Guild
 
-The state of the off switch of a server, returned by `get()` and `enable()`.
+The state of the off switch of a server, returned by `guilds.get()` and `guilds.enable()`.
 
 | Property | Type | Description |
 | --- | --- | --- |
@@ -114,11 +114,11 @@ Longer texts are cut by the SDK before they are sent.
 
 ## RequestAdOptions
 
-The options of `requestAd()`: a `GuildContext`, plus a property that stays in the SDK.
+The options of `ads.request()`: a `GuildContext`, plus a property that stays in the SDK.
 
 | Property | Type | Description |
 | --- | --- | --- |
-| `nsfw` | `boolean` | `true` in an age-restricted channel: `requestAd()` fails with `CHANNEL_NOT_ELIGIBLE` without calling the API |
+| `nsfw` | `boolean` | `true` in an age-restricted channel: `ads.request()` fails with `CHANNEL_NOT_ELIGIBLE` without calling the API |
 
 ## Application
 

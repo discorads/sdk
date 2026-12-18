@@ -20,7 +20,7 @@ Le paquet n'a aucune dépendance d'exécution. discord.js est une dépendance pa
 
 ## Créer le client
 
-`DiscorAdsClient` est le point d'entrée du SDK. Il garde votre clé d'API, envoie chaque appel à l'API DiscorAds et tient un `GuildClient` par serveur Discord. Créez une seule instance au démarrage du bot et partagez-la.
+`DiscorAdsClient` est le point d'entrée du SDK. Il garde votre clé d'API, envoie chaque appel à l'API DiscorAds et retient, pour chaque serveur Discord, le délai fixé par l'API. Créez une seule instance au démarrage du bot et partagez-la.
 
 ```ts
 import { DiscorAdsClient } from '@discorads/sdk';
@@ -92,7 +92,7 @@ Lancez `/quiz` sur un serveur où votre bot est installé. La pub suit votre ré
 
 ## Sans discord.js
 
-Les aides sont facultatives. Avec une autre bibliothèque, ou pour maîtriser chaque étape, appelez directement le client du serveur : `discorads.guild(guildId).requestAd()`, postez `result.data.message`, puis `result.data.confirm()`. [Afficher une pub]({{ '/fr/show-an-ad/' | relative_url }}) détaille ces appels, et l'[API HTTP]({{ '/fr/http-reference/' | relative_url }}) décrit les routes qu'ils utilisent, pour les bots écrits dans un autre langage.
+Les aides sont facultatives. Avec une autre bibliothèque, ou pour maîtriser chaque étape, appelez directement le client : `discorads.ads.request(guildId)`, postez `result.data.message`, puis `result.data.confirm()`. [Afficher une pub]({{ '/fr/show-an-ad/' | relative_url }}) détaille ces appels, et l'[API HTTP]({{ '/fr/http-reference/' | relative_url }}) décrit les routes qu'ils utilisent, pour les bots écrits dans un autre langage.
 
 ## Pour aller plus loin
 

@@ -7,7 +7,7 @@ description: Construisez et testez votre intégration avec des pubs d'exemple. R
 
 ## Clés de test et clés live
 
-| Clé | Préfixe | `me().mode` | Ce que renvoie `requestAd()` |
+| Clé | Préfixe | `me().mode` | Ce que renvoie `ads.request()` |
 | --- | --- | --- | --- |
 | Test | `da_test_` | `'test'` | Une pub d'exemple, sauf si les pubs sont coupées sur le serveur |
 | Live | `da_live_` | `'live'` | De vraies pubs, sur les serveurs où elles ne sont pas désactivées |
@@ -25,7 +25,7 @@ Une pub d'exemple le dit à deux endroits :
 - `result.data.sandbox` vaut `true`.
 
 ```ts
-const result = await discorads.guild(guildId).requestAd();
+const result = await discorads.ads.request(guildId);
 if (result.success && result.data.sandbox) {
   console.log("Pub d'exemple : aucun clic n'est payé.");
 }
