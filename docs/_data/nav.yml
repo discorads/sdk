@@ -2,47 +2,81 @@
     en: Get started
     fr: Démarrer
   items:
-    - ref: quickstart
+    - ref: getting-started
+      url: /
       title:
-        en: Quickstart
-        fr: Démarrage rapide
+        en: Getting started
+        fr: Premiers pas
     - ref: sandbox
+      url: /sandbox/
       title:
         en: Sandbox
         fr: Bac à sable
 - title:
-    en: Guides
-    fr: Guides
+    en: Fundamentals
+    fr: Fondamentaux
   items:
-    - ref: server-off-switch
+    - ref: client
+      url: /client/
       title:
-        en: Servers and their off switch
-        fr: Les serveurs et leur interrupteur
+        en: The client
+        fr: Le client
     - ref: show-an-ad
+      url: /show-an-ad/
       title:
         en: Show an ad
         fr: Afficher une pub
+    - ref: server-off-switch
+      url: /server-off-switch/
+      title:
+        en: Servers and their off switch
+        fr: Les serveurs et leur interrupteur
     - ref: no-ad
+      url: /no-ad/
       title:
         en: When there is no ad
         fr: Quand il n'y a pas de pub
     - ref: display-rules
+      url: /display-rules/
       title:
         en: Display rules
         fr: Règles d'affichage
 - title:
-    en: Reference
-    fr: Référence
+    en: API reference
+    fr: Référence de l'API
   items:
-    - ref: sdk-reference
+    - ref: discorads-client
+      url: /reference/discorads-client/
       title:
-        en: SDK
-        fr: SDK
+        en: DiscorAdsClient
+        fr: DiscorAdsClient
+    - ref: guild-client
+      url: /reference/guild-client/
+      title:
+        en: GuildClient
+        fr: GuildClient
+    - ref: result
+      url: /reference/result/
+      title:
+        en: Result and error codes
+        fr: Result et codes d'erreur
+    - ref: types
+      url: /reference/types/
+      title:
+        en: Types
+        fr: Types
+    - ref: discordjs
+      url: /reference/discordjs/
+      title:
+        en: discord.js adapter
+        fr: Adaptateur discord.js
     - ref: http-reference
+      url: /http-reference/
       title:
         en: HTTP API
         fr: API HTTP
     - ref: changelog
+      url: /changelog/
       title:
         en: Changelog
         fr: Journal des versions

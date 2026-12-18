@@ -218,28 +218,6 @@ function buildTableOfContents() {
   }
 }
 
-function animateCounters() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    return;
-  }
-  for (const node of document.querySelectorAll('[data-count]')) {
-    const target = Number(node.dataset.count);
-    if (target === 0) {
-      continue;
-    }
-    const start = performance.now();
-    const frame = (now) => {
-      const progress = Math.min((now - start) / 900, 1);
-      node.textContent = String(Math.round(target * (1 - (1 - progress) ** 3)));
-      if (progress < 1) {
-        requestAnimationFrame(frame);
-      }
-    };
-    node.textContent = '0';
-    requestAnimationFrame(frame);
-  }
-}
-
 function showResultCase(explorer, name) {
   for (const tab of explorer.querySelectorAll('[data-case]')) {
     tab.setAttribute('aria-selected', String(tab.dataset.case === name));
@@ -269,5 +247,4 @@ collapseMenuOnSmallScreens();
 buildCodeWindows();
 setUpTabs();
 buildTableOfContents();
-animateCounters();
 setUpResultExplorer();
