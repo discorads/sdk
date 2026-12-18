@@ -10,6 +10,7 @@ description: What changed in each version of the package.
 - `initialize(discorads, client)` from `@discorads/sdk/discordjs` registers the `/discorads` command once the client is ready and answers it: no registration code to write. The command is written only when it is missing or differs. `registerCommand: false` leaves the registration to a bot that registers `discoradsCommand` itself.
 - `discoradsCommand` declares `integration_types: [0]`: the command exists on servers that installed the bot.
 - New error code `REGISTRATION_FAILED`.
+- `AdMessage` is typed in the shape of the Discord API (`AdEmbed`, `AdActionRow`, `AdLinkButton`): `followUp(ad.message)` and `channel.send(ad.message)` compile with discord.js, with no cast. An answer whose message does not have that shape fails with `INVALID_RESPONSE`.
 - The discord.js peer dependency moves to `^14.22.0`, the first version with the `clientReady` event.
 
 ## 0.1.0-beta.2

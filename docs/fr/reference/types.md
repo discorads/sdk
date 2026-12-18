@@ -7,8 +7,9 @@ description: Les objets que le SDK renvoie et accepte, propriété par propriét
 
 ```ts
 import type {
-  Ad, AdDelivery, AdMessage, Application, ApplicationMode,
-  EndedAd, Guild, GuildContext, RequestAdOptions,
+  Ad, AdActionRow, AdDelivery, AdEmbed, AdLinkButton, AdMessage,
+  Application, ApplicationMode, EndedAd, Guild, GuildContext,
+  RequestAdOptions,
 } from '@discorads/sdk';
 ```
 
@@ -31,12 +32,36 @@ Une pub non confirmée dans les deux minutes est annulée et son budget revient 
 
 ## AdMessage
 
-Un message Discord, prêt pour `interaction.followUp()` ou `channel.send()`.
+Un message Discord, dans la forme de l'API Discord. Son type est accepté tel quel par `interaction.reply()`, `followUp()`, `editReply()` et `channel.send()` de discord.js, sans conversion.
 
 | Propriété | Type | Description |
 | --- | --- | --- |
-| `embeds` | `Record<string, unknown>[]` | Les embeds, avec la mention **Sponsorisé** |
-| `components` | `Record<string, unknown>[]` | Les composants, avec le bouton suivi |
+| `embeds` | `AdEmbed[]` | Les embeds, avec la mention **Sponsorisé** |
+| `components` | `AdActionRow[]` | Les rangées de boutons-liens, avec le bouton suivi |
+
+Le SDK vérifie cette forme à la réponse de l'API. Une réponse qui ne la respecte pas échoue avec `INVALID_RESPONSE` : le message n'arrive jamais à moitié construit chez Discord.
+
+### AdEmbed
+
+Un embed, avec les noms de propriétés de l'API Discord. Toutes les propriétés sont facultatives.
+
+| Propriété | Type |
+| --- | --- |
+| `title`, `description`, `url`, `timestamp` | `string` |
+| `color` | `number` |
+| `author` | `{ name: string; url?: string; icon_url?: string }` |
+| `fields` | `{ name: string; value: string; inline?: boolean }[]` |
+| `image`, `thumbnail` | `{ url: string }` |
+| `footer` | `{ text: string; icon_url?: string }` |
+
+### AdActionRow et AdLinkButton
+
+| Type | Forme |
+| --- | --- |
+| `AdActionRow` | `{ type: 1; components: AdLinkButton[] }` |
+| `AdLinkButton` | `{ type: 2; style: 5; label?: string; url: string }` |
+
+`1` est une rangée d'actions, `2` un bouton, `5` le style lien : les valeurs de `ComponentType.ActionRow`, `ComponentType.Button` et `ButtonStyle.Link` dans discord.js.
 
 > Postez le message tel quel. La mention et le bouton suivi en font partie, et une application qui retire la mention est désactivée.
 {: .warning}

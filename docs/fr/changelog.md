@@ -10,6 +10,7 @@ description: Ce qui a changé dans chaque version du paquet.
 - `initialize(discorads, client)`, dans `@discorads/sdk/discordjs`, enregistre la commande `/discorads` dès que le client est prêt et y répond : plus de code d'enregistrement à écrire. La commande n'est écrite que si elle manque ou diffère. `registerCommand: false` laisse l'enregistrement à un bot qui enregistre lui-même `discoradsCommand`.
 - `discoradsCommand` déclare `integration_types: [0]` : la commande existe sur les serveurs qui ont installé le bot.
 - Nouveau code d'erreur `REGISTRATION_FAILED`.
+- `AdMessage` est typé dans la forme de l'API Discord (`AdEmbed`, `AdActionRow`, `AdLinkButton`) : `followUp(ad.message)` et `channel.send(ad.message)` compilent avec discord.js, sans conversion. Une réponse dont le message n'a pas cette forme échoue avec `INVALID_RESPONSE`.
 - La dépendance pair discord.js passe à `^14.22.0`, première version avec l'événement `clientReady`.
 
 ## 0.1.0-beta.2

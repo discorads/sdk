@@ -7,8 +7,9 @@ description: The objects the SDK returns and accepts, property by property.
 
 ```ts
 import type {
-  Ad, AdDelivery, AdMessage, Application, ApplicationMode,
-  EndedAd, Guild, GuildContext, RequestAdOptions,
+  Ad, AdActionRow, AdDelivery, AdEmbed, AdLinkButton, AdMessage,
+  Application, ApplicationMode, EndedAd, Guild, GuildContext,
+  RequestAdOptions,
 } from '@discorads/sdk';
 ```
 
@@ -31,12 +32,36 @@ An ad not confirmed within two minutes is cancelled and its budget goes back to 
 
 ## AdMessage
 
-A Discord message payload, ready for `interaction.followUp()` or `channel.send()`.
+A Discord message payload, in the shape of the Discord API. Its type is accepted as it is by `interaction.reply()`, `followUp()`, `editReply()` and `channel.send()` of discord.js, with no cast.
 
 | Property | Type | Description |
 | --- | --- | --- |
-| `embeds` | `Record<string, unknown>[]` | The embeds, with the **Sponsored** label |
-| `components` | `Record<string, unknown>[]` | The components, with the tracked button |
+| `embeds` | `AdEmbed[]` | The embeds, with the **Sponsored** label |
+| `components` | `AdActionRow[]` | The rows of link buttons, with the tracked button |
+
+The SDK checks this shape when the API answers. An answer that does not match it fails with `INVALID_RESPONSE`, so the message never reaches Discord half-built.
+
+### AdEmbed
+
+An embed, with the property names of the Discord API. Every property is optional.
+
+| Property | Type |
+| --- | --- |
+| `title`, `description`, `url`, `timestamp` | `string` |
+| `color` | `number` |
+| `author` | `{ name: string; url?: string; icon_url?: string }` |
+| `fields` | `{ name: string; value: string; inline?: boolean }[]` |
+| `image`, `thumbnail` | `{ url: string }` |
+| `footer` | `{ text: string; icon_url?: string }` |
+
+### AdActionRow and AdLinkButton
+
+| Type | Shape |
+| --- | --- |
+| `AdActionRow` | `{ type: 1; components: AdLinkButton[] }` |
+| `AdLinkButton` | `{ type: 2; style: 5; label?: string; url: string }` |
+
+`1` is an action row, `2` a button, `5` the link style: the values of `ComponentType.ActionRow`, `ComponentType.Button` and `ButtonStyle.Link` in discord.js.
 
 > Post the message as it is. The label and the tracked button are part of it, and an application that removes the label is turned off.
 {: .warning}
