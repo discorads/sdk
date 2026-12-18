@@ -121,8 +121,12 @@ describe('deleting the ads that ended', () => {
     );
   }
 
+  function apiPaths(): string[] {
+    return api.requests.map((request) => request.path);
+  }
+
   function removedPaths(): string[] {
-    return api.requests.map((request) => request.path).filter((path) => path.endsWith('/removed'));
+    return apiPaths().filter((path) => path.endsWith('/removed'));
   }
 
   test('deletes the message of an ended ad and reports it, beside the new ad', async () => {
@@ -162,7 +166,7 @@ describe('deleting the ads that ended', () => {
 
   test('reports a message someone already deleted as removed', async () => {
     answerWith({ ad: null, reason: 'NO_FILL' });
-    const { interaction } = answeredInteraction({ deleteErrorCode: 10008 });
+    const { interaction } = answeredInteraction({ deleteError: { code: 10008, status: 404 } });
 
     await sendAd(client, interaction);
 
@@ -171,7 +175,7 @@ describe('deleting the ads that ended', () => {
 
   test('reports a message whose channel was deleted as removed', async () => {
     answerWith({ ad: null, reason: 'NO_FILL' });
-    const { interaction } = answeredInteraction({ deleteErrorCode: 10003 });
+    const { interaction } = answeredInteraction({ deleteError: { code: 10003, status: 404 } });
 
     await sendAd(client, interaction);
 
@@ -181,16 +185,33 @@ describe('deleting the ads that ended', () => {
   test.each([
     ['the bot lacks a permission', 50013],
     ['the bot cannot see the channel', 50001],
-  ])('keeps the ad listed and still posts the new one when %s', async (_, code) => {
-    answerWith({ ad: AD });
-    const { interaction, recorded } = answeredInteraction({ deleteErrorCode: code });
+  ])(
+    'reports the message impossible to remove and still posts the new ad when %s',
+    async (_, code) => {
+      answerWith({ ad: AD });
+      const { interaction, recorded } = answeredInteraction({ deleteError: { code, status: 403 } });
 
-    const result = await sendAd(client, interaction);
+      const result = await sendAd(client, interaction);
+
+      expect(result.success).toBe(true);
+      expect(recorded.followUps).toEqual([AD.message]);
+      await vi.waitFor(() => expect(apiPaths()).toContain('/sdk/v1/ads/ad_0/removal-failed'));
+      expect(removedPaths()).toEqual([]);
+    },
+  );
+
+  test.each([
+    ['Discord limits the bot', { code: 0, status: 429 }],
+    ['Discord fails', { code: 0, status: 500 }],
+  ])('reports nothing when %s, so the ad is listed again', async (_, error) => {
+    answerWith({ ad: null, reason: 'NO_FILL' });
+    const { interaction, recorded } = answeredInteraction({ deleteError: error });
+
+    await sendAd(client, interaction);
     await new Promise((resolve) => setTimeout(resolve, 50));
 
-    expect(result.success).toBe(true);
-    expect(recorded.followUps).toEqual([AD.message]);
-    expect(removedPaths()).toEqual([]);
+    expect(recorded.deleted).toEqual([]);
+    expect(apiPaths()).toEqual(['/sdk/v1/guilds/guild_1/ads']);
   });
 
   test('still posts the new ad when the API cannot record the deletion', async () => {

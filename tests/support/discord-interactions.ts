@@ -26,8 +26,19 @@ export interface InteractionShape {
   nsfw?: boolean;
   locale?: string;
   refuse?: boolean;
-  deleteErrorCode?: number;
+  deleteError?: DiscordError;
   deleteHangs?: boolean;
+}
+
+/** What discord.js throws when Discord refuses a call: the JSON error code and the HTTP status. */
+export interface DiscordError {
+  code: number;
+  status: number;
+}
+
+/** The error discord.js throws for a Discord refusal. */
+export function discordError({ code, status }: DiscordError): Error {
+  return Object.assign(new Error('Discord refused the call'), { code, status });
 }
 
 const GUILD: CachedGuild = {
@@ -49,10 +60,8 @@ function base(shape: InteractionShape, recorded: Recorded) {
     if (shape.deleteHangs) {
       return new Promise<never>(() => {});
     }
-    if (shape.deleteErrorCode !== undefined) {
-      throw Object.assign(new Error('Discord refused the deletion'), {
-        code: shape.deleteErrorCode,
-      });
+    if (shape.deleteError) {
+      throw discordError(shape.deleteError);
     }
     recorded.deleted.push(route);
   };

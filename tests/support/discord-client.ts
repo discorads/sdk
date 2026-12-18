@@ -6,6 +6,7 @@ import {
   Collection,
   type RESTPostAPIChatInputApplicationCommandsJSONBody,
 } from 'discord.js';
+import { type DiscordError, discordError } from './discord-interactions.js';
 
 /** What the fake client recorded of the calls made to Discord. */
 export interface RecordedCommands {
@@ -13,11 +14,19 @@ export interface RecordedCommands {
   created: unknown[];
 }
 
+/** A message deletion the fake client received, and when. */
+export interface RecordedDeletion {
+  route: string;
+  at: number;
+}
+
 /** How the fake client differs from a bot that just logged in with no command registered. */
 export interface ClientShape {
   ready?: boolean;
   registered?: RESTPostAPIChatInputApplicationCommandsJSONBody[];
   refuse?: boolean;
+  shard?: { ids: number[]; count: number };
+  deleteErrors?: Record<string, DiscordError>;
 }
 
 function withoutLocalizations({
@@ -54,6 +63,7 @@ export function storedCommand(
 /** A fake discord.js client whose application commands live in memory. */
 export function discordClient(shape: ClientShape = {}) {
   const recorded: RecordedCommands = { fetched: [], created: [] };
+  const deletions: RecordedDeletion[] = [];
   const emitter = new EventEmitter();
   let ready = shape.ready ?? false;
   const stored = (shape.registered ?? []).map((body, index) =>
@@ -62,6 +72,16 @@ export function discordClient(shape: ClientShape = {}) {
   const client = Object.assign(emitter, {
     isReady: () => ready,
     application: null as unknown,
+    shard: shape.shard ?? null,
+    rest: {
+      delete: async (route: string) => {
+        deletions.push({ route, at: Date.now() });
+        const refusal = shape.deleteErrors?.[route];
+        if (refusal) {
+          throw discordError(refusal);
+        }
+      },
+    },
   });
   const application = {
     id: 'application_1',
@@ -94,5 +114,8 @@ export function discordClient(shape: ClientShape = {}) {
     ready = true;
     emitter.emit('clientReady', client);
   };
-  return { client: client as unknown as Client, recorded, login };
+  const destroy = () => {
+    ready = false;
+  };
+  return { client: client as unknown as Client, recorded, deletions, login, destroy };
 }
