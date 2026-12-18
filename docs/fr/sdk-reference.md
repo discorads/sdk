@@ -110,8 +110,16 @@ Importées depuis `@discorads/sdk/discordjs`.
 | Export | Rôle |
 | --- | --- |
 | `sendAd(discorads, interaction)` | Demander une pub avec le contexte du serveur, la poster en suivi, la confirmer. Supprime les pubs terminées en arrière-plan. Renvoie `Result<AdDelivery>` |
-| `discoradsCommand` | La commande `/discorads` à enregistrer : `status`, `enable`, `disable` |
+| `initialize(discorads, client, options?)` | Enregistre `/discorads` dès que le client est prêt, en ne l'écrivant que s'il diffère, et y répond. Ne renvoie rien |
+| `discoradsCommand` | La commande `/discorads`, pour un bot qui enregistre lui-même ses commandes : `status`, `enable`, `disable` |
 | `handleInteraction(discorads, interaction)` | Répond à `/discorads`. Renvoie `Result<boolean>`, `false` pour toute autre interaction |
+
+`initialize` accepte `InitializeOptions` :
+
+| Option | Type | Défaut | Rôle |
+| --- | --- | --- | --- |
+| `registerCommand` | `boolean` | `true` | `false` quand votre bot enregistre lui-même `discoradsCommand` |
+| `onCommandRegistration` | `(result: Result<CommandRegistration>) => void` | aucun | Appelé une fois l'enregistrement fait : `'created'`, `'updated'`, `'unchanged'`, ou `REGISTRATION_FAILED` |
 
 ## Relances et délais
 

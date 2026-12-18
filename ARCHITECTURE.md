@@ -9,6 +9,7 @@ after what it holds. Its test sits next to it.
 | `*.client.ts`                                  | A class a caller holds: the public clients, the HTTP client of an API. |
 | `*.command.ts`                                 | The class that runs the `/discorads` command for one server.           |
 | `*.handler.ts`, `*.sender.ts`, `*.renderer.ts` | A function of the adapter: it routes, posts or renders.                |
+| `*.initializer.ts`, `*.registrar.ts`           | A function of the adapter: it binds the SDK to a client, registers.    |
 | `*.test.ts`                                    | The tests of the file it is named after, through the public entries.   |
 
 ```
@@ -27,11 +28,13 @@ src/
     guild.schema.ts             Guild, GuildContext, Ad, EndedAd and their endpoints
   discordjs/                    adapter for discord.js, published as @discorads/sdk/discordjs
     index.ts                    public entry of the adapter
+    client.initializer.ts       initialize: registers the command once the client is ready, answers it
     ad.sender.ts                sendAd: posts an ad and confirms it, deletes the ads that ended
     card.renderer.ts            Card, and how it is rendered (Components V2)
     command/                    the /discorads command
       command.definition.ts     the command as Discord registers it, and its menu identifiers
       command.handler.ts        handleInteraction: routes an interaction, answers with a card
+      command.registrar.ts      registerCommand: writes the command only when Discord holds another
       server.command.ts         ServerCommand: what each subcommand does on one server
       locales/                  the texts, one file per language
 tests/
@@ -52,8 +55,8 @@ tests/
 `DiscorAdsClient` composes the others: it builds the `BackendClient` once and hands it to every
 `GuildClient` it creates. The same server always gets the same `GuildClient`, so the wait the API
 sets after an ad holds for every caller. Schemas are plain objects built by `schema.*`, endpoints
-are plain objects declared with `endpoint()`, and `sendAd`, `handleInteraction` and the card
-renderer are functions: none of them keeps state.
+are plain objects declared with `endpoint()`, and `initialize`, `sendAd`, `handleInteraction` and
+the card renderer are functions: none of them keeps state.
 
 ## How a call travels
 
