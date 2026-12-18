@@ -17,10 +17,38 @@ export interface GuildContext {
   memberCount?: number | undefined;
 }
 
+/** An embed of a sponsored message, in the shape the Discord API takes. */
+export interface AdEmbed {
+  title?: string;
+  description?: string;
+  url?: string;
+  timestamp?: string;
+  color?: number;
+  author?: { name: string; url?: string; icon_url?: string };
+  fields?: { name: string; value: string; inline?: boolean }[];
+  image?: { url: string };
+  thumbnail?: { url: string };
+  footer?: { text: string; icon_url?: string };
+}
+
+/** A button that opens the tracked link of a sponsored message. */
+export interface AdLinkButton {
+  type: 2;
+  style: 5;
+  label?: string;
+  url: string;
+}
+
+/** A row of link buttons under a sponsored message. */
+export interface AdActionRow {
+  type: 1;
+  components: AdLinkButton[];
+}
+
 /** A Discord message payload, ready to pass to a send or follow-up call. */
 export interface AdMessage {
-  embeds: Record<string, unknown>[];
-  components: Record<string, unknown>[];
+  embeds: AdEmbed[];
+  components: AdActionRow[];
 }
 
 /** Where the ad ended up once posted. */
@@ -67,9 +95,57 @@ const guildContextSchema: Schema<GuildContext> = schema.object({
   memberCount: schema.optional(schema.number()),
 });
 
+const optionalString = () => schema.optional(schema.string());
+
+const embedImageSchema = schema.object<NonNullable<AdEmbed['image']>>({
+  url: schema.string(),
+});
+
+const embedAuthorSchema = schema.object<NonNullable<AdEmbed['author']>>({
+  name: schema.string(),
+  url: optionalString(),
+  icon_url: optionalString(),
+});
+
+const embedFieldSchema = schema.object<NonNullable<AdEmbed['fields']>[number]>({
+  name: schema.string(),
+  value: schema.string(),
+  inline: schema.optional(schema.boolean()),
+});
+
+const embedFooterSchema = schema.object<NonNullable<AdEmbed['footer']>>({
+  text: schema.string(),
+  icon_url: optionalString(),
+});
+
+const embedSchema = schema.object<AdEmbed>({
+  title: optionalString(),
+  description: optionalString(),
+  url: optionalString(),
+  timestamp: optionalString(),
+  color: schema.optional(schema.number()),
+  author: schema.optional(embedAuthorSchema),
+  fields: schema.optional(schema.array(embedFieldSchema)),
+  image: schema.optional(embedImageSchema),
+  thumbnail: schema.optional(embedImageSchema),
+  footer: schema.optional(embedFooterSchema),
+});
+
+const linkButtonSchema = schema.object<AdLinkButton>({
+  type: schema.literal(2),
+  style: schema.literal(5),
+  label: optionalString(),
+  url: schema.string(),
+});
+
+const actionRowSchema = schema.object<AdActionRow>({
+  type: schema.literal(1),
+  components: schema.array(linkButtonSchema),
+});
+
 const adMessageSchema: Schema<AdMessage> = schema.object({
-  embeds: schema.array(schema.record()),
-  components: schema.array(schema.record()),
+  embeds: schema.array(embedSchema),
+  components: schema.array(actionRowSchema),
 });
 
 const adDeliverySchema: Schema<AdDelivery> = schema.object({
