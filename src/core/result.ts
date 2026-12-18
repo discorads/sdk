@@ -9,6 +9,7 @@ export type ErrorCode =
   | 'APPLICATION_DISABLED'
   | 'INVALID_REQUEST'
   | 'NOT_FOUND'
+  | 'CONFLICT'
   | 'RATE_LIMITED'
   | 'SERVER_ERROR'
   | 'NETWORK_ERROR'

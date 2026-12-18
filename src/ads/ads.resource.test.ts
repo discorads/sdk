@@ -232,9 +232,9 @@ describe('confirming an ad', () => {
 
     expect(confirmed).toEqual({ success: true, data: undefined });
     expect(api.requests[1]).toMatchObject({
-      method: 'POST',
-      path: '/sdk/v1/ads/ad_1/delivered',
-      body: { messageId: 'msg_1', channelId: 'chan_1' },
+      method: 'PATCH',
+      path: '/sdk/v1/ads/ad_1',
+      body: { status: 'delivered', messageId: 'msg_1', channelId: 'chan_1' },
     });
   });
 });
@@ -306,10 +306,10 @@ describe('ads that ended', () => {
 
     expect(removed).toEqual({ success: true, data: undefined });
     expect(api.requests[1]).toEqual({
-      method: 'POST',
-      path: '/sdk/v1/ads/ad_0/removed',
+      method: 'PATCH',
+      path: '/sdk/v1/ads/ad_0',
       authorization: 'Bearer da_test_key',
-      body: undefined,
+      body: { status: 'removed' },
     });
   });
 
@@ -338,7 +338,7 @@ describe('ads that ended', () => {
 
 describe('listing the ads that ended', () => {
   test('asks for the ended ads of every server when the bot has no shards', async () => {
-    api.reply(() => ({ body: { endedAds: [ENDED_AD], retryAfterSeconds: 60 } }));
+    api.reply(() => ({ body: { ads: [ENDED_AD], retryAfterSeconds: 60 } }));
 
     const result = await client.ads.listEnded();
 
@@ -349,7 +349,7 @@ describe('listing the ads that ended', () => {
     expect(api.requests).toEqual([
       {
         method: 'GET',
-        path: '/sdk/v1/ads/ended',
+        path: '/sdk/v1/ads?status=ended',
         authorization: 'Bearer da_test_key',
         body: undefined,
       },
@@ -357,19 +357,23 @@ describe('listing the ads that ended', () => {
   });
 
   test('asks only for the servers of the shards the process holds', async () => {
-    api.reply(() => ({ body: { endedAds: [], retryAfterSeconds: 60 } }));
+    api.reply(() => ({ body: { ads: [], retryAfterSeconds: 60 } }));
 
     await client.ads.listEnded({ ids: [2, 3], count: 16 });
 
     const url = new URL(api.requests[0]?.path ?? '', api.baseUrl);
-    expect(url.pathname).toBe('/sdk/v1/ads/ended');
-    expect(Object.fromEntries(url.searchParams)).toEqual({ shards: '2,3', shardCount: '16' });
+    expect(url.pathname).toBe('/sdk/v1/ads');
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      status: 'ended',
+      shards: '2,3',
+      shardCount: '16',
+    });
   });
 
   test('reports a listed ad deleted, or impossible to delete', async () => {
     api.reply((request) =>
       request.method === 'GET'
-        ? { body: { endedAds: [ENDED_AD], retryAfterSeconds: 60 } }
+        ? { body: { ads: [ENDED_AD], retryAfterSeconds: 60 } }
         : { status: 204 },
     );
     const listed = await client.ads.listEnded();
@@ -380,9 +384,9 @@ describe('listing the ads that ended', () => {
 
     expect(removed).toEqual({ success: true, data: undefined });
     expect(failed).toEqual({ success: true, data: undefined });
-    expect(api.requests.slice(1).map((request) => [request.method, request.path])).toEqual([
-      ['POST', '/sdk/v1/ads/ad_0/removed'],
-      ['POST', '/sdk/v1/ads/ad_0/removal-failed'],
+    expect(api.requests.slice(1).map(({ method, path, body }) => [method, path, body])).toEqual([
+      ['PATCH', '/sdk/v1/ads/ad_0', { status: 'removed' }],
+      ['PATCH', '/sdk/v1/ads/ad_0', { status: 'removal_failed' }],
     ]);
   });
 
@@ -397,7 +401,11 @@ describe('listing the ads that ended', () => {
 
     await ended?.reportRemovalFailed();
 
-    expect(api.requests[1]?.path).toBe('/sdk/v1/ads/ad_0/removal-failed');
+    expect(api.requests[1]).toMatchObject({
+      method: 'PATCH',
+      path: '/sdk/v1/ads/ad_0',
+      body: { status: 'removal_failed' },
+    });
   });
 
   test('returns the failure of the API', async () => {
@@ -409,7 +417,7 @@ describe('listing the ads that ended', () => {
   });
 
   test('rejects a list without the time to wait', async () => {
-    api.reply(() => ({ body: { endedAds: [ENDED_AD] } }));
+    api.reply(() => ({ body: { ads: [ENDED_AD] } }));
 
     const result = await client.ads.listEnded();
 

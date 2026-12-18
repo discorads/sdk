@@ -165,7 +165,9 @@ describe('deleting the ads that ended in the background', () => {
 
   function listing(endedAds: unknown[], retryAfterSeconds = 60, removal = 204) {
     api.reply((request) =>
-      request.method === 'GET' ? { body: { endedAds, retryAfterSeconds } } : { status: removal },
+      request.method === 'GET'
+        ? { body: { ads: endedAds, retryAfterSeconds } }
+        : { status: removal },
     );
   }
 
@@ -177,8 +179,8 @@ describe('deleting the ads that ended in the background', () => {
 
   function reports(): string[] {
     return api.requests
-      .filter((request) => request.method === 'POST')
-      .map((request) => request.path);
+      .filter((request) => request.method === 'PATCH')
+      .map((request) => `${request.path} ${(request.body as { status: string }).status}`);
   }
 
   test('starts once the client is ready, deletes each message and reports it removed', async () => {
@@ -190,9 +192,9 @@ describe('deleting the ads that ended in the background', () => {
     expect(api.requests).toEqual([]);
     login();
 
-    await vi.waitFor(() => expect(reports()).toEqual(['/sdk/v1/ads/ad_0/removed']));
+    await vi.waitFor(() => expect(reports()).toEqual(['/sdk/v1/ads/ad_0 removed']));
     expect(deletions.map((deletion) => deletion.route)).toEqual([ENDED_ROUTE]);
-    expect(listings()[0]?.search).toBe('');
+    expect(listings()[0]?.search).toBe('?status=ended');
   });
 
   test('registers the command and deletes the ended ads with the default options', async () => {
@@ -204,7 +206,7 @@ describe('deleting the ads that ended in the background', () => {
 
     expect(await settled).toEqual({ success: true, data: 'created' });
     expect(recorded.created).toEqual([discoradsCommand]);
-    await vi.waitFor(() => expect(reports()).toEqual(['/sdk/v1/ads/ad_0/removed']));
+    await vi.waitFor(() => expect(reports()).toEqual(['/sdk/v1/ads/ad_0 removed']));
   });
 
   test('asks only for the shards the sharding manager gave the client', async () => {
@@ -215,6 +217,7 @@ describe('deleting the ads that ended in the background', () => {
 
     await vi.waitFor(() => expect(listings()).toHaveLength(1));
     expect(Object.fromEntries(listings()[0]?.searchParams ?? [])).toEqual({
+      status: 'ended',
       shards: '3',
       shardCount: '8',
     });
@@ -228,6 +231,7 @@ describe('deleting the ads that ended in the background', () => {
 
     await vi.waitFor(() => expect(listings()).toHaveLength(1));
     expect(Object.fromEntries(listings()[0]?.searchParams ?? [])).toEqual({
+      status: 'ended',
       shards: '0,1',
       shardCount: '4',
     });
@@ -242,7 +246,7 @@ describe('deleting the ads that ended in the background', () => {
 
     initialize(discorads, client, { registerCommand: false });
 
-    await vi.waitFor(() => expect(reports()).toEqual(['/sdk/v1/ads/ad_0/removal-failed']));
+    await vi.waitFor(() => expect(reports()).toEqual(['/sdk/v1/ads/ad_0 removal_failed']));
   });
 
   test('reports nothing when Discord limits the bot, so the ad is listed again', async () => {

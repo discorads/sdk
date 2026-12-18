@@ -75,14 +75,17 @@ export class Ads {
   async listEnded(shards?: Shards): Promise<Result<EndedAds>> {
     const answer = await this.http.call(adEndpoints.listEnded, {
       params: {},
-      query: shards && { shards: shards.ids.join(','), shardCount: String(shards.count) },
+      query: {
+        status: 'ended',
+        ...(shards && { shards: shards.ids.join(','), shardCount: String(shards.count) }),
+      },
       body: undefined,
     });
     if (!answer.success) {
       return answer;
     }
     return ok({
-      ads: answer.data.endedAds.map((listed) => this.endedAd(listed)),
+      ads: answer.data.ads.map((listed) => this.endedAd(listed)),
       retryAfterSeconds: answer.data.retryAfterSeconds,
     });
   }
@@ -104,9 +107,13 @@ export class Ads {
       id,
       messageId,
       channelId,
-      confirmRemoved: () => this.http.call(adEndpoints.confirmRemoved, { params, body: undefined }),
+      confirmRemoved: () =>
+        this.http.call(adEndpoints.confirmRemoved, { params, body: { status: 'removed' } }),
       reportRemovalFailed: () =>
-        this.http.call(adEndpoints.reportRemovalFailed, { params, body: undefined }),
+        this.http.call(adEndpoints.reportRemovalFailed, {
+          params,
+          body: { status: 'removal_failed' },
+        }),
     };
   }
 
@@ -123,7 +130,11 @@ export class Ads {
       confirm: (delivery) =>
         this.http.call(adEndpoints.confirmDelivered, {
           params: { adId: ad.id },
-          body: delivery,
+          body: {
+            status: 'delivered',
+            messageId: delivery.messageId,
+            channelId: delivery.channelId,
+          },
         }),
     });
   }

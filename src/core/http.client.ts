@@ -10,7 +10,7 @@ export type PathParams<Path extends string> = Path extends `${string}:${infer Na
 
 /** One endpoint of an API: where it is, what it takes and answers, whether to repeat it. */
 export interface Endpoint<Path extends string, Body, Output> {
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   path: Path;
   input: Schema<Body>;
   output: Schema<Output>;
@@ -45,6 +45,7 @@ const STATUS_CODES: Readonly<Record<number, ErrorCode>> = {
   401: 'INVALID_API_KEY',
   403: 'APPLICATION_DISABLED',
   404: 'NOT_FOUND',
+  409: 'CONFLICT',
   429: 'RATE_LIMITED',
 };
 
