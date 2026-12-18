@@ -14,7 +14,8 @@ export type ErrorCode =
   | 'NETWORK_ERROR'
   | 'TIMEOUT'
   | 'INVALID_RESPONSE'
-  | 'DELIVERY_FAILED';
+  | 'DELIVERY_FAILED'
+  | 'REGISTRATION_FAILED';
 
 /** Describes why a call did not succeed, and when to try again if known. */
 export interface SdkError {

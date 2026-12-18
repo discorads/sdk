@@ -2,6 +2,7 @@ import type { RESTPostAPIChatInputApplicationCommandsJSONBody } from 'discord.js
 
 const MANAGE_SERVER_PERMISSION = '32';
 const SERVER_CONTEXT = 0;
+const SERVER_INSTALL = 0;
 const SUBCOMMAND = 1;
 
 /** The name of the command members type. */
@@ -14,6 +15,7 @@ export const discoradsCommand: RESTPostAPIChatInputApplicationCommandsJSONBody =
   description_localizations: { fr: 'Messages sponsorisés sur ce serveur' },
   default_member_permissions: MANAGE_SERVER_PERMISSION,
   contexts: [SERVER_CONTEXT],
+  integration_types: [SERVER_INSTALL],
   options: [
     {
       type: SUBCOMMAND,
