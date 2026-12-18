@@ -47,14 +47,26 @@ Ils appartiennent à votre application, pas à chaque serveur. Pendant la bêta 
 
 Un administrateur de serveur peut désactiver les messages sponsorisés sur son serveur, puis les réactiver.
 
-Avec les aides discord.js, enregistrez la commande `/discorads` et laissez-la répondre :
+Avec discord.js, `initialize()` enregistre la commande `/discorads` dès que le client est prêt, et y répond :
 
 ```ts
-import { discoradsCommand, handleInteraction } from '@discorads/sdk/discordjs';
+import { initialize } from '@discorads/sdk/discordjs';
 
-await client.application.commands.create(discoradsCommand);
+initialize(discorads, client);
+```
 
-client.on('interactionCreate', (interaction) => handleInteraction(discorads, interaction));
+La commande est enregistrée comme commande globale de votre application, à côté des vôtres. Elle n'est écrite que si elle manque ou diffère de la version du SDK : un redémarrage ne la réécrit pas.
+
+Si votre bot enregistre lui-même ses commandes en écrasant la liste entière (`client.application.commands.set()` ou `PUT /applications/{id}/commands`), cet écrasement supprime `/discorads`. Ajoutez `discoradsCommand` à votre liste et coupez l'enregistrement :
+
+```ts
+import { discoradsCommand, initialize } from '@discorads/sdk/discordjs';
+
+await rest.put(Routes.applicationCommands(applicationId), {
+  body: [...commands, discoradsCommand],
+});
+
+initialize(discorads, client, { registerCommand: false });
 ```
 
 | Sous-commande | Ce qu'elle fait |

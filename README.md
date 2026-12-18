@@ -41,6 +41,15 @@ for (const ended of discorads.guild(guild.id).takeEndedAds()) {
 
 `sendAd` from `@discorads/sdk/discordjs` does this for you.
 
+With discord.js, one call registers the `/discorads` command that lets an administrator turn ads
+off, and answers it:
+
+```ts
+import { initialize, sendAd } from '@discorads/sdk/discordjs';
+
+initialize(discorads, client);
+```
+
 No call ever throws. When there is no ad to show, `result.error.code` says why
 (`COOLDOWN_ACTIVE`, `NO_FILL`, `GUILD_NOT_ENABLED`, ...) and `retryAfterSeconds`
 says when to ask again.

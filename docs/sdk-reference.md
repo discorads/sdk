@@ -110,8 +110,16 @@ Imported from `@discorads/sdk/discordjs`.
 | Export | Purpose |
 | --- | --- |
 | `sendAd(discorads, interaction)` | Ask for an ad with the server context, post it as a follow-up, confirm it. Deletes the ads that ended in the background. Returns `Result<AdDelivery>` |
-| `discoradsCommand` | The `/discorads` command to register: `status`, `enable`, `disable` |
+| `initialize(discorads, client, options?)` | Registers `/discorads` once the client is ready, writing it only when it differs, and answers it. Returns nothing |
+| `discoradsCommand` | The `/discorads` command, for a bot that registers its commands itself: `status`, `enable`, `disable` |
 | `handleInteraction(discorads, interaction)` | Answers `/discorads`. Returns `Result<boolean>`, `false` for any other interaction |
+
+`initialize` accepts `InitializeOptions`:
+
+| Option | Type | Default | Purpose |
+| --- | --- | --- | --- |
+| `registerCommand` | `boolean` | `true` | `false` when your bot registers `discoradsCommand` itself |
+| `onCommandRegistration` | `(result: Result<CommandRegistration>) => void` | none | Called once the registration is done: `'created'`, `'updated'`, `'unchanged'`, or `REGISTRATION_FAILED` |
 
 ## Retries and timeouts
 

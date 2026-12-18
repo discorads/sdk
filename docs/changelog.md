@@ -5,6 +5,13 @@ title: Changelog
 description: What changed in each version of the package.
 ---
 
+## 0.1.0-beta.3
+
+- `initialize(discorads, client)` from `@discorads/sdk/discordjs` registers the `/discorads` command once the client is ready and answers it: no registration code to write. The command is written only when it is missing or differs. `registerCommand: false` leaves the registration to a bot that registers `discoradsCommand` itself.
+- `discoradsCommand` declares `integration_types: [0]`: the command exists on servers that installed the bot.
+- New error code `REGISTRATION_FAILED`.
+- The discord.js peer dependency moves to `^14.22.0`, the first version with the `clientReady` event.
+
 ## 0.1.0-beta.2
 
 - The messages of ended ads are deleted. `sendAd` deletes them in the background, then reports them to DiscorAds; a missing permission never makes the ad being posted fail. Without discord.js, `GuildClient.takeEndedAds()` returns them, listed by the API even when there is no ad to post, and `EndedAd.confirmRemoved()` reports each one deleted.

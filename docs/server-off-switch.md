@@ -47,14 +47,26 @@ They belong to your application, not to each server. During the private beta, Di
 
 A server administrator can turn sponsored messages off for their server, and back on.
 
-With the discord.js helpers, register the `/discorads` command and let it answer:
+With discord.js, `initialize()` registers the `/discorads` command once the client is ready, and answers it:
 
 ```ts
-import { discoradsCommand, handleInteraction } from '@discorads/sdk/discordjs';
+import { initialize } from '@discorads/sdk/discordjs';
 
-await client.application.commands.create(discoradsCommand);
+initialize(discorads, client);
+```
 
-client.on('interactionCreate', (interaction) => handleInteraction(discorads, interaction));
+The command is registered as a global command of your application, next to your own commands. It is written only when it is missing or differs from the version of the SDK, so a restart does not rewrite it.
+
+If your bot registers its commands itself with a bulk overwrite (`client.application.commands.set()` or `PUT /applications/{id}/commands`), the overwrite deletes `/discorads`. Add `discoradsCommand` to your list and turn the registration off:
+
+```ts
+import { discoradsCommand, initialize } from '@discorads/sdk/discordjs';
+
+await rest.put(Routes.applicationCommands(applicationId), {
+  body: [...commands, discoradsCommand],
+});
+
+initialize(discorads, client, { registerCommand: false });
 ```
 
 | Subcommand | What it does |
