@@ -98,4 +98,4 @@ Les aides sont facultatives. Avec une autre bibliothèque, ou pour maîtriser ch
 
 - [Le client]({{ '/fr/client/' | relative_url }}) : ce que le client garde en mémoire, comment les appels expirent et sont relancés, et la forme des résultats.
 - [Les serveurs et leur interrupteur]({{ '/fr/server-off-switch/' | relative_url }}) : ce que le SDK envoie sur un serveur, et comment un administrateur coupe les pubs.
-- [Référence de l'API]({{ '/fr/reference/discorads-client/' | relative_url }}) : chaque classe, méthode, option et type du paquet.
+- [Référence du SDK]({{ '/fr/reference/discorads-client/' | relative_url }}) : chaque classe, méthode, option et type du paquet.

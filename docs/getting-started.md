@@ -98,4 +98,4 @@ The helpers are optional. With another library, or to control each step, call th
 
 - [The client]({{ '/client/' | relative_url }}): what the client keeps in memory, how calls time out and retry, and how results are shaped.
 - [Servers and their off switch]({{ '/server-off-switch/' | relative_url }}): what the SDK sends about a server, and how an administrator turns ads off.
-- [API reference]({{ '/reference/discorads-client/' | relative_url }}): every class, method, option and type of the package.
+- [SDK reference]({{ '/reference/discorads-client/' | relative_url }}): every class, method, option and type of the package.

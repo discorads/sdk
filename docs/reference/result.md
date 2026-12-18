@@ -1,8 +1,8 @@
 ---
 ref: result
 permalink: /reference/result/
-title: Result and error codes
-description: The value every call resolves to, and every code a failed call can carry.
+title: Result
+description: Every call resolves to a Result instead of throwing. When it fails, its error carries one of the codes on this page.
 ---
 
 ```ts

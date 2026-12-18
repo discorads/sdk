@@ -11,10 +11,19 @@ layout: default
     <summary>{{ t.menu }}</summary>
     <nav aria-label="{{ t.docs }}">
       {%- for group in site.data.nav %}
+      {%- if group.code %}
+      <p class="side-title side-title-code"><code>{{ group.title[lang] }}</code></p>
+      {%- else %}
       <p class="side-title">{{ group.title[lang] }}</p>
+      {%- endif %}
       <ul>
+        {%- assign kind = '' -%}
         {%- for item in group.items %}
-        <li><a href="{{ prefix | append: item.url | relative_url }}"{% if item.ref == page.ref %} aria-current="page"{% endif %}>{{ item.title[lang] }}</a></li>
+        {%- if item.kind and item.kind[lang] != kind %}
+        {%- assign kind = item.kind[lang] %}
+        <li class="side-kind">{{ kind }}</li>
+        {%- endif %}
+        <li><a href="{{ prefix | append: item.url | relative_url }}"{% if item.ref == page.ref %} aria-current="page"{% endif %}>{% if item.code %}<code>{{ item.title[lang] }}</code>{% else %}{{ item.title[lang] }}{% endif %}</a></li>
         {%- endfor %}
       </ul>
       {%- endfor %}

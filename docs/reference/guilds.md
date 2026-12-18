@@ -1,7 +1,7 @@
 ---
 ref: guilds
 permalink: /reference/guilds/
-title: discorads.guilds
+title: Guilds
 description: The off switch of each server - read it, turn sponsored messages off and back on. Reached as discorads.guilds.
 ---
 
@@ -9,7 +9,7 @@ description: The off switch of each server - read it, turn sponsored messages of
 await discorads.guilds.disable(guildId);
 ```
 
-`discorads.guilds` is created by the [`DiscorAdsClient`]({{ '/reference/discorads-client/' | relative_url }}); you never construct it. Every call takes the identifier of the server it is about. The `/discorads` command of the [discord.js adapter]({{ '/reference/discordjs/' | relative_url }}) calls it for you; call it yourself from your own command or dashboard.
+`discorads.guilds` is created by the [`DiscorAdsClient`]({{ '/reference/discorads-client/' | relative_url }}); you never construct it. Every call takes the identifier of the server it is about. The `/discorads` command of the [discord.js adapter]({{ '/reference/discorads-command/' | relative_url }}) calls it for you; call it yourself from your own command or dashboard.
 
 ## get()
 
@@ -23,7 +23,7 @@ Reads whether sponsored messages are on for a server, and since when they are of
 - **Repeated once:** yes.
 - **Fails with:** one of the [codes any call can return]({{ '/reference/result/' | relative_url }}#codes-any-call-can-return).
 
-A server DiscorAds has never seen reads as on: `{ enabled: true, disabledAt: null }`. Resolves to a [`Result`]({{ '/reference/result/' | relative_url }}) of [`Guild`]({{ '/reference/types/' | relative_url }}#guild).
+A server DiscorAds has never seen reads as on: `{ enabled: true, disabledAt: null }`. Resolves to a [`Result`]({{ '/reference/result/' | relative_url }}) of [`Guild`]({{ '/reference/guild/' | relative_url }}).
 
 ## disable()
 
@@ -49,7 +49,7 @@ Turns sponsored messages back on for a server, and clears the wait the SDK kept 
 - **Repeated once:** yes. Turning on a server that is already on changes nothing.
 - **Fails with:** one of the [codes any call can return]({{ '/reference/result/' | relative_url }}#codes-any-call-can-return).
 
-Resolves to a [`Result`]({{ '/reference/result/' | relative_url }}) of the new state, a [`Guild`]({{ '/reference/types/' | relative_url }}#guild).
+Resolves to a [`Result`]({{ '/reference/result/' | relative_url }}) of the new state, a [`Guild`]({{ '/reference/guild/' | relative_url }}).
 
 > The off switch of a server is separate for test and live keys. See [Sandbox]({{ '/sandbox/' | relative_url }}).
 {: .note}

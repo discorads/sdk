@@ -210,6 +210,35 @@ a {
   background: var(--brand-soft);
   font-weight: 600;
 }
+.side-title-code {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.side code {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+}
+.side-title-code code {
+  font: 600 0.8rem / 1.4 var(--mono);
+  color: var(--fg);
+}
+.side-kind {
+  margin: 0.45rem 0 0.1rem;
+  padding: 0 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted-fg);
+}
+.side-kind:first-child {
+  margin-top: 0;
+}
+.side a code {
+  font: 500 0.86rem / 1.5 var(--mono);
+}
 .toc {
   display: none;
 }

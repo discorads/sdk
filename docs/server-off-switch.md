@@ -80,7 +80,7 @@ initialize(discorads, client, { registerCommand: false });
 
 `discoradsCommand` is a plain command definition: it goes wherever your other commands go, including a deploy script you already have.
 
-`initialize()` still answers the command. To route interactions yourself without `initialize()`, call `handleInteraction(discorads, interaction)`: see the [discord.js adapter]({{ '/reference/discordjs/' | relative_url }}#handleinteraction).
+`initialize()` still answers the command. To route interactions yourself without `initialize()`, call `handleInteraction(discorads, interaction)`: see [`handleInteraction()`]({{ '/reference/handle-interaction/' | relative_url }}).
 
 ## Without discord.js
 
