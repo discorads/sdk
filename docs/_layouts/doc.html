@@ -14,7 +14,7 @@ layout: default
       <p class="side-title">{{ group.title[lang] }}</p>
       <ul>
         {%- for item in group.items %}
-        <li><a href="{{ prefix | append: '/' | append: item.ref | append: '/' | relative_url }}"{% if item.ref == page.ref %} aria-current="page"{% endif %}>{{ item.title[lang] }}</a></li>
+        <li><a href="{{ prefix | append: item.url | relative_url }}"{% if item.ref == page.ref %} aria-current="page"{% endif %}>{{ item.title[lang] }}</a></li>
         {%- endfor %}
       </ul>
       {%- endfor %}
@@ -32,10 +32,10 @@ layout: default
           {%- assign before = forloop.index0 | minus: 1 -%}
           {%- assign after = forloop.index0 | plus: 1 -%}
           {%- if before >= 0 -%}{%- assign prev = flat[before] -%}
-          <a class="pager-prev" href="{{ prefix | append: '/' | append: prev.ref | append: '/' | relative_url }}"><small>{{ t.previous }}</small>{{ prev.title[lang] }}</a>
+          <a class="pager-prev" href="{{ prefix | append: prev.url | relative_url }}"><small>{{ t.previous }}</small>{{ prev.title[lang] }}</a>
           {%- else -%}<span></span>{%- endif -%}
           {%- if after < flat.size -%}{%- assign nxt = flat[after] -%}
-          <a class="pager-next" href="{{ prefix | append: '/' | append: nxt.ref | append: '/' | relative_url }}"><small>{{ t.next }}</small>{{ nxt.title[lang] }}</a>
+          <a class="pager-next" href="{{ prefix | append: nxt.url | relative_url }}"><small>{{ t.next }}</small>{{ nxt.title[lang] }}</a>
           {%- endif -%}
         {%- endif -%}
       {%- endfor -%}

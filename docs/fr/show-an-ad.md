@@ -2,31 +2,42 @@
 ref: show-an-ad
 permalink: /fr/show-an-ad/
 title: Afficher une pub
-description: Demander, poster, confirmer. Trois appels, dans cet ordre.
+description: Demander une pub, la poster, la confirmer, puis supprimer son message une fois terminée. Cette page passe en revue chaque appel du client principal.
 ---
+
+`sendAd()`, dans `@discorads/sdk/discordjs`, enchaîne ces appels pour discord.js. Cette page les décrit un par un, pour une autre bibliothèque ou quand vous voulez maîtriser chaque étape.
 
 ## Demander
 
 ```ts
-const result = await discorads.guild(guildId).requestAd({ nsfw: channel.nsfw });
+const { channel, guild } = interaction;
+
+const result = await discorads.guild(interaction.guildId).requestAd({
+  nsfw: channel !== null && 'nsfw' in channel && channel.nsfw,
+  locale: interaction.guildLocale,
+  name: guild?.name,
+  description: guild?.description,
+  memberCount: guild?.memberCount,
+});
 ```
 
-Demandez **après** la réponse de votre bot : le membre obtient d'abord ce qu'il est venu chercher.
+Demandez la pub **après** la réponse de votre bot : le membre reçoit d'abord sa réponse, et la pub ne la retarde jamais.
 
-Passez aussi ce que votre bot sait du serveur : `locale`, `name`, `description` et `memberCount`. Voir [Les serveurs et leur interrupteur]({{ '/fr/server-off-switch/' | relative_url }}).
+`requestAd()` envoie le contexte du serveur à DiscorAds, qui s'en sert pour reconnaître le serveur. `nsfw` reste dans le SDK : dans un salon réservé aux adultes, l'appel échoue avec `CHANNEL_NOT_ELIGIBLE` sans requête. Voir [Les serveurs et leur interrupteur]({{ '/fr/server-off-switch/' | relative_url }}).
 
 ## Poster
 
-`result.data.message` est un message Discord prêt à l'emploi, avec `embeds` et `components`. Passez-le tel quel.
+`result.data.message` est un message Discord avec `embeds` et `components`. Passez-le tel quel :
 
 ```ts
 if (!result.success) return;
+
 const sent = await interaction.followUp(result.data.message);
 ```
 
-Avec un salon à la place d'une interaction, `channel.send(result.data.message)` fonctionne de la même façon.
+Hors d'une interaction, `channel.send(result.data.message)` prend le même contenu.
 
-> Postez le message sans le modifier. La mention et le bouton suivi en font partie.
+> Postez le message sans le modifier et dans un message à part. La mention **Sponsorisé** et le bouton suivi en font partie.
 {: .warning}
 
 ## Confirmer
@@ -35,13 +46,17 @@ Avec un salon à la place d'une interaction, `channel.send(result.data.message)`
 await result.data.confirm({ messageId: sent.id, channelId: sent.channelId });
 ```
 
-La confirmation indique à DiscorAds que la pub est réellement à l'écran. Une pub non confirmée dans les deux minutes est annulée et son budget revient à l'annonceur. Confirmer deux fois ne change rien.
+La confirmation indique à DiscorAds que la pub est à l'écran, et où. Une pub non confirmée dans les deux minutes est annulée et son budget revient à l'annonceur. Confirmer deux fois ne change rien. `confirm()` est répété une fois après une erreur réseau, un délai dépassé ou une réponse `5xx`.
 
 ## Supprimer les pubs terminées
 
-Une pub dure un temps donné, indiqué dans `result.data.endsAt`. Une fois terminée, ses clics ne sont plus payés et son message doit quitter le salon. Avec une clé live, chaque réponse à `requestAd()` liste les pubs de votre bot terminées sur ce serveur dont le message est encore là, même quand il n'y a pas de nouvelle pub à poster. Récupérez-les sur le `GuildClient`, supprimez chaque message, puis signalez-le. Avec discord.js (`Routes` et `RESTJSONErrorCodes` viennent de `discord.js`) :
+Une pub dure jusqu'à `result.data.endsAt`. Une fois terminée, ses clics ne sont plus payés et son message doit quitter le salon.
+
+Avec une clé live, chaque réponse à `requestAd()` liste les pubs de votre bot terminées sur ce serveur dont le message n'a pas été signalé supprimé, même quand il n'y a pas de nouvelle pub à poster. Le `GuildClient` les garde ; `takeEndedAds()` remet chacune une seule fois. Supprimez le message, puis signalez-le avec `confirmRemoved()`. Avec discord.js :
 
 ```ts
+import { RESTJSONErrorCodes, Routes } from 'discord.js';
+
 const guild = discorads.guild(guildId);
 const result = await guild.requestAd();
 
@@ -56,16 +71,16 @@ for (const ended of guild.takeEndedAds()) {
 }
 ```
 
-`takeEndedAds()` donne chaque pub une seule fois. Une pub non signalée reste listée dans les réponses suivantes : un message que vous n'avez pas pu supprimer revient plus tard. Un message, ou un salon, que quelqu'un a déjà supprimé compte comme supprimé : signalez-le. Signaler deux fois ne change rien.
+- Un message, ou un salon, que quelqu'un a déjà supprimé compte comme supprimé : signalez-le.
+- Une pub non signalée est listée à nouveau dans une réponse suivante : un message que vous n'avez pas pu supprimer revient.
+- Signaler deux fois ne change rien.
 
-Votre bot supprime son propre message : il lui suffit de voir le salon, sans **Gérer les messages**. Supprimez avec le jeton du bot : le jeton d'une interaction ne dure que 15 minutes, et une pub dure en général plus longtemps.
-
-`sendAd` de `@discorads/sdk/discordjs` fait tout cela pour vous, en arrière-plan : la pub en cours d'envoi ne l'attend jamais, et une permission manquante ne la fait jamais échouer.
+Supprimez avec le jeton du bot, par `client.rest`. Le jeton d'une interaction expire au bout de 15 minutes, et une pub dure en général plus longtemps. Votre bot supprime son propre message : il lui suffit de voir le salon, sans **Gérer les messages**.
 
 ## Rythme
 
 {% include pace-example.html %}
 
-Inutile de compter : demandez aussi souvent que vous voulez. Tant qu'un serveur est en délai, le SDK répond de mémoire, sans appeler l'API.
+Inutile de compter : appelez `requestAd()` après chaque réponse. L'API indique le temps à attendre avant la prochaine pub sur ce serveur, `retryAfterSeconds`, et jusque-là le `GuildClient` répond de mémoire, sans appeler l'API.
 
-Un serveur ne reçoit pas deux fois la même pub en moins de 10 minutes. Si aucune autre pub ne correspond, la réponse est `NO_FILL` et le SDK ne rappelle l'API qu'après 15 secondes au plus tôt.
+Un serveur ne reçoit pas deux fois la même pub en moins de 10 minutes. Quand aucune autre pub ne correspond, la réponse est `NO_FILL`, avec un délai de 15 secondes.
