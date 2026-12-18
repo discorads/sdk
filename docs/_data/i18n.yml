@@ -13,6 +13,15 @@ en:
   copy: Copy
   package_manager: Package manager
   copied: Copied
+  search: Search
+  search_placeholder: Search the docs
+  search_loading: Loading the docs…
+  search_empty: No result. Try another word, or a method name such as request.
+  search_failed: The pages could not be loaded. Check your connection and try again.
+  search_count: "{n} results"
+  search_move: to move
+  search_go: to open
+  search_close: to close
   footer: DiscorAds SDK is released under the MIT license.
   demo_member: Member
   demo_bot_answer: "Correct! Paris is the capital of France. +10 points"
@@ -83,6 +92,15 @@ fr:
   copy: Copier
   package_manager: Gestionnaire de paquets
   copied: Copié
+  search: Rechercher
+  search_placeholder: Rechercher dans la doc
+  search_loading: Chargement de la doc…
+  search_empty: Aucun résultat. Essayez un autre mot, ou un nom de méthode comme request.
+  search_failed: Les pages n'ont pas pu être chargées. Vérifiez votre connexion et réessayez.
+  search_count: "{n} résultats"
+  search_move: pour naviguer
+  search_go: pour ouvrir
+  search_close: pour fermer
   footer: Le SDK DiscorAds est publié sous licence MIT.
   demo_member: Membre
   demo_bot_answer: "Bonne réponse ! Paris est la capitale de la France. +10 points"
