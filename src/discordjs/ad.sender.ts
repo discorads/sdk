@@ -59,12 +59,11 @@ export async function sendAd(
   if (!interaction.inGuild()) {
     return fail('CHANNEL_NOT_ELIGIBLE', 'Ads are only shown on servers.');
   }
-  const guild = client.guild(interaction.guildId);
-  const requested = await guild.requestAd({
+  const requested = await client.ads.request(interaction.guildId, {
     nsfw: isAgeRestricted(interaction),
     ...guildContext(interaction),
   });
-  void removeEndedAds(interaction, guild.takeEndedAds());
+  void removeEndedAds(interaction, client.ads.takeEnded(interaction.guildId));
   if (!requested.success) {
     return requested;
   }

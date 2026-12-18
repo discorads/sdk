@@ -1,5 +1,7 @@
+import { Ads } from '../ads/ads.resource.js';
+import { WaitStore } from '../ads/wait.store.js';
 import type { Result } from '../core/result.js';
-import { GuildClient } from '../guilds/guild.client.js';
+import { Guilds } from '../guilds/guilds.resource.js';
 import { BackendClient } from './backend.client.js';
 import { type Application, discoradsEndpoints } from './discorads.schema.js';
 
@@ -14,10 +16,13 @@ export interface DiscorAdsClientOptions {
   fetch?: typeof fetch;
 }
 
-/** Entry point of the SDK, holding one client per server. Its calls never throw. */
+/** Entry point of the SDK: the ads, the off switch of each server, the application. Never throws. */
 export class DiscorAdsClient {
+  /** Request an ad for a server, and take the ads that ended there. */
+  readonly ads: Ads;
+  /** Read and turn sponsored messages on or off for a server. */
+  readonly guilds: Guilds;
   private readonly backend: BackendClient;
-  private readonly guilds = new Map<string, GuildClient>();
 
   constructor(options: DiscorAdsClientOptions) {
     this.backend = new BackendClient({
@@ -26,17 +31,9 @@ export class DiscorAdsClient {
       timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
       fetch: options.fetch ?? fetch,
     });
-  }
-
-  /** The operations of one Discord server; the same server always gets the same client. */
-  guild(guildId: string): GuildClient {
-    const known = this.guilds.get(guildId);
-    if (known) {
-      return known;
-    }
-    const guild = new GuildClient(this.backend, guildId);
-    this.guilds.set(guildId, guild);
-    return guild;
+    const waits = new WaitStore();
+    this.ads = new Ads(this.backend, waits);
+    this.guilds = new Guilds(this.backend, waits);
   }
 
   /** Checks the API key and tells which application and mode it belongs to. */

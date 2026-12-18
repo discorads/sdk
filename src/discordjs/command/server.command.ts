@@ -1,5 +1,5 @@
 import type { ChatInputCommandInteraction } from 'discord.js';
-import type { DiscorAdsClient, GuildClient } from '../../index.js';
+import type { DiscorAdsClient, Guilds } from '../../index.js';
 import type { Card } from '../card.renderer.js';
 import {
   type CardText,
@@ -14,11 +14,15 @@ function discordDate(isoDate: string): string {
 
 /** The `/discorads` command on one server, answered with a card in the language of the member. */
 export class ServerCommand {
-  private readonly guild: GuildClient;
+  private readonly guilds: Guilds;
   private readonly messages: CommandMessages;
 
-  constructor(client: DiscorAdsClient, guildId: string, locale: string) {
-    this.guild = client.guild(guildId);
+  constructor(
+    client: DiscorAdsClient,
+    private readonly guildId: string,
+    locale: string,
+  ) {
+    this.guilds = client.guilds;
     this.messages = COMMAND_MESSAGES[commandLocale(locale)];
   }
 
@@ -34,7 +38,7 @@ export class ServerCommand {
   }
 
   private async showStatus(): Promise<Card> {
-    const guild = await this.guild.get();
+    const guild = await this.guilds.get(this.guildId);
     if (!guild.success) {
       return this.failure();
     }
@@ -46,12 +50,12 @@ export class ServerCommand {
   }
 
   private async turnOn(): Promise<Card> {
-    const enabled = await this.guild.enable();
+    const enabled = await this.guilds.enable(this.guildId);
     return enabled.success ? this.card(this.messages.enabled) : this.failure();
   }
 
   private async turnOff(): Promise<Card> {
-    const disabled = await this.guild.disable();
+    const disabled = await this.guilds.disable(this.guildId);
     return disabled.success ? this.card(this.messages.disabled) : this.failure();
   }
 

@@ -12,7 +12,7 @@ seule méthode, trois objets pour un même serveur) était trop fin : il a été
 
 1. Lire `ARCHITECTURE.md` avant de créer ou de déplacer un fichier sous `src/`, et suivre sa section
    « Where a new file goes ».
-2. Un dossier par domaine (`core`, `client`, `guilds`, `discordjs`). Nommer chaque fichier
+2. Un dossier par domaine (`core`, `client`, `ads`, `guilds`, `discordjs`). Nommer chaque fichier
    `<chose>.<rôle>.ts` d'après ce qu'il contient ; son test vit à côté de lui.
 3. Déclarer tout appel à l'API avec `endpoint()` dans le `*.schema.ts` de son domaine, avec un schéma
    d'entrée et un schéma de sortie, à côté des types qu'il décrit. Jamais de chemin d'API ni de
@@ -21,7 +21,7 @@ seule méthode, trois objets pour un même serveur) était trop fin : il a été
 5. Une classe n'existe que si elle porte un état ou des dépendances servant à plusieurs méthodes.
    Une classe d'une seule méthode, ou sans état, devient une fonction ; les données (types,
    schémas, textes) restent des données. Les objets s'emboîtent par composition
-   (`DiscorAdsClient` → `GuildClient` → `HttpClient`) ou par héritage quand il retire du code
+   (`DiscorAdsClient` → `Ads` → `HttpClient`) ou par héritage quand il retire du code
    (`BackendClient` étend `HttpClient`).
 6. `tests/architecture.test.ts` vérifie les imports : un échec se corrige en déplaçant le code, jamais
    en élargissant la liste autorisée sans le dire à Nolan.

@@ -1,7 +1,3 @@
-export { DiscorAdsClient, type DiscorAdsClientOptions } from './client/discorads.client.js';
-export type { Application, ApplicationMode } from './client/discorads.schema.js';
-export type { ErrorCode, NoAdReason, Result, SdkError } from './core/result.js';
-export { GuildClient } from './guilds/guild.client.js';
 export type {
   Ad,
   AdActionRow,
@@ -10,7 +6,12 @@ export type {
   AdLinkButton,
   AdMessage,
   EndedAd,
-  Guild,
   GuildContext,
   RequestAdOptions,
-} from './guilds/guild.schema.js';
+} from './ads/ad.schema.js';
+export type { Ads } from './ads/ads.resource.js';
+export { DiscorAdsClient, type DiscorAdsClientOptions } from './client/discorads.client.js';
+export type { Application, ApplicationMode } from './client/discorads.schema.js';
+export type { ErrorCode, NoAdReason, Result, SdkError } from './core/result.js';
+export type { Guild } from './guilds/guild.schema.js';
+export type { Guilds } from './guilds/guilds.resource.js';
