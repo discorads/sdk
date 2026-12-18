@@ -6,8 +6,10 @@ export type {
   AdLinkButton,
   AdMessage,
   EndedAd,
+  EndedAds,
   GuildContext,
   RequestAdOptions,
+  Shards,
 } from './ads/ad.schema.js';
 export type { Ads } from './ads/ads.resource.js';
 export { DiscorAdsClient, type DiscorAdsClientOptions } from './client/discorads.client.js';
