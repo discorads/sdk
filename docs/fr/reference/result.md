@@ -61,7 +61,7 @@ Un code issu d'un statut HTTP porte `retryAfterSeconds` quand la réponse a un e
 
 ## Raisons de l'absence de pub
 
-`requestAd()` et `sendAd()` échouent avec l'un de ces codes quand la demande a abouti mais qu'aucune pub n'est affichée. Ce sont des issues normales : votre bot n'a rien à faire. Ils forment le type `NoAdReason`.
+`ads.request()` et `sendAd()` échouent avec l'un de ces codes quand la demande a abouti mais qu'aucune pub n'est affichée. Ce sont des issues normales : votre bot n'a rien à faire. Ils forment le type `NoAdReason`.
 
 | Code | Cause | `retryAfterSeconds` |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ Un code issu d'un statut HTTP porte `retryAfterSeconds` quand la réponse a un e
 `ErrorCode` est une union fermée de chaînes : TypeScript vérifie un `switch` sur lui.
 
 ```ts
-const result = await discorads.guild(guildId).requestAd();
+const result = await discorads.ads.request(guildId);
 if (!result.success) {
   switch (result.error.code) {
     case 'INVALID_API_KEY':

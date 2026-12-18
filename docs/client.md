@@ -5,29 +5,26 @@ title: The client
 description: How the SDK is organised, what it keeps in memory, and how every call behaves on the network.
 ---
 
-## Two levels
+## One client, grouped by resource
 
-The SDK exposes two classes. `DiscorAdsClient` covers your application; `GuildClient` covers one Discord server.
+You create one object, the `DiscorAdsClient`. Its calls are grouped by what they act on, like the routes of the API:
 
-| Class | Scope | Holds | Methods |
-| --- | --- | --- | --- |
-| [`DiscorAdsClient`]({{ '/reference/discorads-client/' | relative_url }}) | Your application | The API key, the network settings, one `GuildClient` per server | `guild()`, `me()` |
-| [`GuildClient`]({{ '/reference/guild-client/' | relative_url }}) | One server | The wait set by the API, the ended ads to delete | `requestAd()`, `takeEndedAds()`, `get()`, `enable()`, `disable()` |
+| Call | What it does |
+| --- | --- |
+| [`discorads.ads.request(guildId, context)`]({{ '/reference/ads/' | relative_url }}#request) | Asks for an ad to post on a server |
+| [`discorads.ads.takeEnded(guildId)`]({{ '/reference/ads/' | relative_url }}#takeended) | Hands out the ads that ended on a server, whose message to delete |
+| [`discorads.guilds.get(guildId)`]({{ '/reference/guilds/' | relative_url }}#get) | Reads whether sponsored messages are on for a server |
+| [`discorads.guilds.disable(guildId)`]({{ '/reference/guilds/' | relative_url }}#disable), [`enable(guildId)`]({{ '/reference/guilds/' | relative_url }}#enable) | Turns them off, and back on |
+| [`discorads.me()`]({{ '/reference/discorads-client/' | relative_url }}#me) | Reads the application of the API key |
 
-You never construct a `GuildClient` yourself. `discorads.guild(guildId)` returns it, and always returns the same instance for the same server: whatever one part of your bot does on a server, the others see it.
-
-```ts
-const guild = discorads.guild(interaction.guildId);
-
-guild === discorads.guild(interaction.guildId); // true
-```
+Every call about a server takes its identifier, `interaction.guildId` with discord.js. There is nothing to create or keep per server.
 
 ## One instance per process
 
 Create the client once, when your bot starts, and import it wherever you need it. Each instance keeps its own memory:
 
-- **The wait.** The answer to an ad request may carry `retryAfterSeconds`, the time before the next ad on that server: up to 60 seconds after an ad, 15 seconds when there is none. Until then, `requestAd()` answers from memory with the same reason, without calling the API.
-- **The ended ads.** The answers to `requestAd()` list the ads whose message should be deleted. They are kept until `takeEndedAds()` hands them out.
+- **The wait.** The answer to an ad request may carry `retryAfterSeconds`, the time before the next ad on that server: up to 60 seconds after an ad, 15 seconds when there is none. Until then, `ads.request()` answers from memory with the same reason, without calling the API.
+- **The ended ads.** The answers to `ads.request()` list the ads whose message should be deleted. They are kept, per server, until `ads.takeEnded()` hands them out.
 
 Two instances, or two processes such as the shards of a large bot, do not share this memory. That stays correct: the API applies the pace itself and lists the ended ads to every process that asks for the server. The memory only saves calls.
 
@@ -42,7 +39,7 @@ type Result<T> =
 ```
 
 ```ts
-const result = await discorads.guild(guildId).requestAd();
+const result = await discorads.ads.request(guildId);
 
 if (!result.success) {
   console.debug(result.error.code, result.error.retryAfterSeconds);
@@ -59,8 +56,8 @@ Every request is aborted after `timeoutMs`, 2000 ms by default. A request that m
 
 | Call | Repeated once | Longest wait |
 | --- | --- | --- |
-| `requestAd()` | No: a second attempt could reserve a second ad | `timeoutMs` |
-| `me()`, `get()`, `enable()`, `disable()` | Yes | 2 × `timeoutMs` |
+| `ads.request()` | No: a second attempt could reserve a second ad | `timeoutMs` |
+| `me()`, `guilds.get()`, `guilds.enable()`, `guilds.disable()` | Yes | 2 × `timeoutMs` |
 | `Ad.confirm()`, `EndedAd.confirmRemoved()` | Yes | 2 × `timeoutMs` |
 
 Other failures are returned at once: a `4xx` answer is never retried.
@@ -88,11 +85,11 @@ For tests against the real API, use a test key: see [Sandbox]({{ '/sandbox/' | r
 
 ## The life of an ad
 
-1. **Request.** `requestAd()` sends what your bot knows about the server and returns an `Ad`, or a reason there is none.
+1. **Request.** `ads.request()` sends what your bot knows about the server and returns an `Ad`, or a reason there is none.
 2. **Post.** Your bot posts `ad.message` unchanged, as its own message.
 3. **Confirm.** `ad.confirm()` tells DiscorAds where the message is. An ad not confirmed within two minutes is cancelled and its budget goes back to the advertiser.
 4. **End.** At `ad.endsAt`, the ad ends and its clicks are no longer paid.
-5. **Delete.** The next answers for that server list it as ended. Your bot deletes the message, then calls `confirmRemoved()`.
+5. **Delete.** The next answers for that server list it as ended. `ads.takeEnded()` hands it out; your bot deletes the message, then calls `confirmRemoved()`.
 {: .steps}
 
 `sendAd()` from `@discorads/sdk/discordjs` runs the first three steps, and the last one in the background. [Show an ad]({{ '/show-an-ad/' | relative_url }}) details each call.

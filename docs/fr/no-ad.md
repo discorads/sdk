@@ -20,7 +20,7 @@ La demande a abouti, mais aucune pub n'est affichée. Votre bot n'a rien à fair
 | `GUILD_NOT_ENABLED` | Un administrateur a désactivé les messages sponsorisés sur ce serveur | Quand l'API le fixe |
 | `CHANNEL_NOT_ELIGIBLE` | Le salon est réservé aux adultes, ou l'interaction n'a pas eu lieu sur un serveur | — |
 
-Tant que `retryAfterSeconds` court, le `GuildClient` répond à `requestAd()` de mémoire avec le même code, sans appeler l'API.
+Tant que `retryAfterSeconds` court, le client répond à `ads.request()` de mémoire avec le même code, sans appeler l'API.
 
 ## Échecs
 

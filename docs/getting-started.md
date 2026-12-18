@@ -20,7 +20,7 @@ The package has no runtime dependency. discord.js is an optional peer dependency
 
 ## Create the client
 
-`DiscorAdsClient` is the entry point of the SDK. It holds your API key, sends every call to the DiscorAds API, and keeps one `GuildClient` per Discord server. Create a single instance when your bot starts and share it.
+`DiscorAdsClient` is the entry point of the SDK. It holds your API key, sends every call to the DiscorAds API, and remembers, for each Discord server, the wait set by the API. Create a single instance when your bot starts and share it.
 
 ```ts
 import { DiscorAdsClient } from '@discorads/sdk';
@@ -92,7 +92,7 @@ Run `/quiz` on a server where your bot is installed. The ad follows your answer,
 
 ## Without discord.js
 
-The helpers are optional. With another library, or to control each step, call the server client directly: `discorads.guild(guildId).requestAd()`, post `result.data.message`, then `result.data.confirm()`. [Show an ad]({{ '/show-an-ad/' | relative_url }}) walks through these calls, and the [HTTP API]({{ '/http-reference/' | relative_url }}) describes the routes behind them for bots written in another language.
+The helpers are optional. With another library, or to control each step, call the client directly: `discorads.ads.request(guildId)`, post `result.data.message`, then `result.data.confirm()`. [Show an ad]({{ '/show-an-ad/' | relative_url }}) walks through these calls, and the [HTTP API]({{ '/http-reference/' | relative_url }}) describes the routes behind them for bots written in another language.
 
 ## Next steps
 

@@ -21,9 +21,9 @@ description: Five rules keep ads fair for members. The API and the SDK enforce m
 | Off switch | The API |
 | Label | The API, inside the message |
 | Separate message | Your bot; `sendAd()` posts a follow-up |
-| No private messages | Your bot: call `requestAd()` for a server only. `sendAd()` refuses outside a server |
+| No private messages | Your bot: call `ads.request()` for a server only. `sendAd()` refuses outside a server |
 | No age-restricted channel | The SDK, when you pass `nsfw`. `sendAd()` reads it from the channel |
-| One ad a minute | The API, and the memory of the `GuildClient` |
+| One ad a minute | The API, and the memory of the client |
 
 ## No member data
 

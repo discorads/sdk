@@ -3,7 +3,7 @@ ref: discorads-client
 permalink: /reference/discorads-client/
 redirect_from: /sdk-reference/
 title: DiscorAdsClient
-description: Entry point of the SDK. Holds the API key and the network settings, and hands out one GuildClient per server.
+description: Entry point of the SDK. Holds the API key and the network settings, and gives access to the ads and to the off switch of each server.
 ---
 
 ```ts
@@ -32,25 +32,19 @@ const discorads = new DiscorAdsClient({
 });
 ```
 
-## guild()
+## Properties
 
-```ts
-guild(guildId: string): GuildClient
-```
-
-Returns the client of one Discord server.
-
-| Parameter | Type | Description |
+| Property | Type | What it holds |
 | --- | --- | --- |
-| `guildId` | `string` | Identifier of the server, such as `interaction.guildId` |
+| `ads` | [`Ads`]({{ '/reference/ads/' | relative_url }}) | `request(guildId)` asks for an ad, `takeEnded(guildId)` hands out the ads that ended |
+| `guilds` | [`Guilds`]({{ '/reference/guilds/' | relative_url }}) | `get`, `disable` and `enable` read and flip the off switch of a server |
 
-The same `guildId` always returns the same instance, for the lifetime of the `DiscorAdsClient`. The wait set by the API and the ended ads of a server therefore hold for every caller. The call is synchronous and sends no request.
+Every call takes the identifier of the server it is about, such as `interaction.guildId`. The client keeps, per server, the wait set by the API and the ended ads, for its whole lifetime: they hold for every caller, so create one `DiscorAdsClient` per process.
 
 ```ts
-const guild = discorads.guild(interaction.guildId);
+const result = await discorads.ads.request(interaction.guildId);
+await discorads.guilds.disable(interaction.guildId);
 ```
-
-Returns a [`GuildClient`]({{ '/reference/guild-client/' | relative_url }}).
 
 ## me()
 

@@ -21,9 +21,9 @@ description: Cinq règles gardent les pubs justes pour les membres. L'API et le 
 | Interrupteur | L'API |
 | Mention | L'API, dans le message |
 | Message à part | Votre bot ; `sendAd()` poste un message de suivi |
-| Pas de message privé | Votre bot : n'appelez `requestAd()` que pour un serveur. `sendAd()` refuse hors d'un serveur |
+| Pas de message privé | Votre bot : n'appelez `ads.request()` que pour un serveur. `sendAd()` refuse hors d'un serveur |
 | Pas de salon réservé aux adultes | Le SDK, quand vous passez `nsfw`. `sendAd()` le lit dans le salon |
-| Une pub par minute | L'API, et la mémoire du `GuildClient` |
+| Une pub par minute | L'API, et la mémoire du client |
 
 ## Aucune donnée de membre
 

@@ -15,7 +15,7 @@ import type {
 
 ## Ad
 
-Une pub à poster, renvoyée par `requestAd()`.
+Une pub à poster, renvoyée par `ads.request()`.
 
 | Propriété | Type | Description |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ L'endroit où un message a été posté. Passé à `Ad.confirm()`, renvoyé par 
 
 ## EndedAd
 
-Une pub postée et terminée, renvoyée par `takeEndedAds()`. Étend `AdDelivery` : `messageId` et `channelId` désignent le message à supprimer.
+Une pub postée et terminée, renvoyée par `ads.takeEnded()`. Étend `AdDelivery` : `messageId` et `channelId` désignent le message à supprimer.
 
 | Propriété | Type | Description |
 | --- | --- | --- |
@@ -91,7 +91,7 @@ Une pub postée et terminée, renvoyée par `takeEndedAds()`. Étend `AdDelivery
 
 ## Guild
 
-L'état de l'interrupteur d'un serveur, renvoyé par `get()` et `enable()`.
+L'état de l'interrupteur d'un serveur, renvoyé par `guilds.get()` et `guilds.enable()`.
 
 | Propriété | Type | Description |
 | --- | --- | --- |
@@ -114,11 +114,11 @@ Les textes plus longs sont coupés par le SDK avant l'envoi.
 
 ## RequestAdOptions
 
-Les options de `requestAd()` : un `GuildContext`, plus une propriété qui reste dans le SDK.
+Les options de `ads.request()` : un `GuildContext`, plus une propriété qui reste dans le SDK.
 
 | Propriété | Type | Description |
 | --- | --- | --- |
-| `nsfw` | `boolean` | `true` dans un salon réservé aux adultes : `requestAd()` échoue avec `CHANNEL_NOT_ELIGIBLE` sans appeler l'API |
+| `nsfw` | `boolean` | `true` dans un salon réservé aux adultes : `ads.request()` échoue avec `CHANNEL_NOT_ELIGIBLE` sans appeler l'API |
 
 ## Application
 

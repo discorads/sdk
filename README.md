@@ -11,7 +11,7 @@ import { DiscorAdsClient } from '@discorads/sdk';
 
 const discorads = new DiscorAdsClient({ apiKey: process.env.DISCORADS_API_KEY });
 
-const result = await discorads.guild(guild.id).requestAd({
+const result = await discorads.ads.request(guild.id, {
   locale: guild.preferredLocale,
   name: guild.name,
   description: guild.description,
@@ -33,9 +33,17 @@ When an ad ends, its message should leave the channel. Each ad request also tell
 your bot ended on the server; delete their messages, then report them:
 
 ```ts
-for (const ended of discorads.guild(guild.id).takeEndedAds()) {
-  // delete ended.messageId in ended.channelId, then:
-  await ended.confirmRemoved();
+const GONE = [10003, 10008]; // Unknown Channel, Unknown Message: already deleted
+
+for (const ended of discorads.ads.takeEnded(guild.id)) {
+  const deleted = await guild.channels
+    .fetch(ended.channelId)
+    .then((found) => (found?.isTextBased() ? found.messages.delete(ended.messageId) : undefined))
+    .then(
+      () => true,
+      (error) => GONE.includes(error.code),
+    );
+  if (deleted) await ended.confirmRemoved();
 }
 ```
 

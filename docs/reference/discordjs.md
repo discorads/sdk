@@ -79,8 +79,8 @@ Requests an ad for the server of an answered interaction, posts it as a follow-u
 The call runs in this order:
 
 1. Outside a server, it fails with `CHANNEL_NOT_ELIGIBLE`.
-2. It calls `requestAd()` with `nsfw` read from the channel, and the server context read from the interaction: `guildLocale`, and the name, description and member count when discord.js has the server in its cache.
-3. It starts deleting the ended ads returned by `takeEndedAds()`, in the background: it deletes each message with the token of the bot and reports it with `confirmRemoved()`. A message or a channel already gone counts as deleted. A deletion that fails is left for a later answer, and never makes `sendAd()` fail.
+2. It calls `ads.request()` with `nsfw` read from the channel, and the server context read from the interaction: `guildLocale`, and the name, description and member count when discord.js has the server in its cache.
+3. It starts deleting the ended ads returned by `ads.takeEnded()`, in the background: it deletes each message with the token of the bot and reports it with `confirmRemoved()`. A message or a channel already gone counts as deleted. A deletion that fails is left for a later answer, and never makes `sendAd()` fail.
 4. Without an ad, it returns the reason.
 5. It posts `ad.message` with `interaction.followUp()`. If Discord refuses, it fails with `DELIVERY_FAILED`.
 6. It confirms the ad with the identifiers of the posted message, and returns them.

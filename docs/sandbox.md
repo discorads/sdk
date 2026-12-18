@@ -7,7 +7,7 @@ description: Build and test your integration with sample ads. Nothing is billed 
 
 ## Test and live keys
 
-| Key | Prefix | `me().mode` | What `requestAd()` returns |
+| Key | Prefix | `me().mode` | What `ads.request()` returns |
 | --- | --- | --- | --- |
 | Test | `da_test_` | `'test'` | A sample ad, unless ads are off on the server |
 | Live | `da_live_` | `'live'` | Real ads, on servers where they are not turned off |
@@ -25,7 +25,7 @@ A sample ad says so in two places:
 - `result.data.sandbox` is `true`.
 
 ```ts
-const result = await discorads.guild(guildId).requestAd();
+const result = await discorads.ads.request(guildId);
 if (result.success && result.data.sandbox) {
   console.log('Sample ad: no click is paid.');
 }

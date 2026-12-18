@@ -6,8 +6,9 @@ const SOURCE = resolve(import.meta.dirname, '../src');
 
 const ALLOWED: Readonly<Record<string, readonly string[]>> = {
   core: ['core/'],
-  guilds: ['core/', 'guilds/'],
-  client: ['core/', 'guilds/', 'client/'],
+  ads: ['core/', 'ads/'],
+  guilds: ['core/', 'ads/wait.store.ts', 'guilds/'],
+  client: ['core/', 'ads/', 'guilds/', 'client/'],
   discordjs: ['discordjs/', 'core/result.ts', 'index.ts'],
 };
 

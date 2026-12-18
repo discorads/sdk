@@ -86,7 +86,7 @@ describe('when something goes wrong', () => {
   test('gives up when the API is too slow', async () => {
     api.reply(() => ({ delayMs: 600, body: {} }));
 
-    const result = await client.guild('guild_1').requestAd();
+    const result = await client.ads.request('guild_1');
 
     expect(result).toMatchObject({ success: false, error: { code: 'TIMEOUT' } });
   });
@@ -94,7 +94,7 @@ describe('when something goes wrong', () => {
   test('reports an unreachable API', async () => {
     const offline = new DiscorAdsClient({ apiKey: 'da_test_key', baseUrl: 'http://127.0.0.1:1' });
 
-    const result = await offline.guild('guild_1').requestAd();
+    const result = await offline.ads.request('guild_1');
 
     expect(result).toMatchObject({ success: false, error: { code: 'NETWORK_ERROR' } });
   });
