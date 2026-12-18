@@ -77,7 +77,9 @@ for (const ended of discorads.ads.takeEnded(guildId)) {
 
 Delete through the client of your bot, not through the interaction: the token of an interaction expires after 15 minutes, and an ad usually runs longer. `guild.channels.fetch()` reads the channel from the cache of discord.js when it is there. Your bot deletes its own message, so it needs to see the channel, not **Manage Messages**.
 
-`sendAd()` from `@discorads/sdk/discordjs` does all of this for you, in the background.
+This only deletes a message when a member uses your bot again on its server, which may be hours later. To delete it without waiting, call [`ads.listEnded()`]({{ '/reference/ads/' | relative_url }}#listended) every minute from each process of your bot: it lists the ended ads of every server, or of the shards you pass.
+
+With discord.js, `initialize()` from `@discorads/sdk/discordjs` does all of this for you, in the background, and `sendAd()` deletes the ads listed with its request.
 
 ## Pace
 

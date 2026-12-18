@@ -77,7 +77,9 @@ for (const ended of discorads.ads.takeEnded(guildId)) {
 
 Supprimez par le client de votre bot, pas par l'interaction : le jeton d'une interaction expire au bout de 15 minutes, et une pub dure en général plus longtemps. `guild.channels.fetch()` lit le salon dans le cache de discord.js quand il s'y trouve. Votre bot supprime son propre message : il lui suffit de voir le salon, sans **Gérer les messages**.
 
-`sendAd()`, dans `@discorads/sdk/discordjs`, fait tout cela pour vous, en arrière-plan.
+Ainsi, un message n'est supprimé que quand un membre utilise à nouveau votre bot sur son serveur, parfois des heures plus tard. Pour le supprimer sans attendre, appelez [`ads.listEnded()`]({{ '/fr/reference/ads/' | relative_url }}#listended) chaque minute depuis chaque processus de votre bot : elle liste les pubs terminées de tous les serveurs, ou des shards que vous passez.
+
+Avec discord.js, `initialize()`, dans `@discorads/sdk/discordjs`, fait tout cela pour vous, en arrière-plan, et `sendAd()` supprime les pubs listées avec sa demande.
 
 ## Rythme
 

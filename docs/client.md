@@ -13,6 +13,7 @@ You create one object, the `DiscorAdsClient`. Its calls are grouped by what they
 | --- | --- |
 | [`discorads.ads.request(guildId, context)`]({{ '/reference/ads/' | relative_url }}#request) | Asks for an ad to post on a server |
 | [`discorads.ads.takeEnded(guildId)`]({{ '/reference/ads/' | relative_url }}#takeended) | Hands out the ads that ended on a server, whose message to delete |
+| [`discorads.ads.listEnded(shards)`]({{ '/reference/ads/' | relative_url }}#listended) | Lists the ads that ended on the servers of some shards |
 | [`discorads.guilds.get(guildId)`]({{ '/reference/guilds/' | relative_url }}#get) | Reads whether sponsored messages are on for a server |
 | [`discorads.guilds.disable(guildId)`]({{ '/reference/guilds/' | relative_url }}#disable), [`enable(guildId)`]({{ '/reference/guilds/' | relative_url }}#enable) | Turns them off, and back on |
 | [`discorads.me()`]({{ '/reference/discorads-client/' | relative_url }}#me) | Reads the application of the API key |
@@ -89,7 +90,7 @@ For tests against the real API, use a test key: see [Sandbox]({{ '/sandbox/' | r
 2. **Post.** Your bot posts `ad.message` unchanged, as its own message.
 3. **Confirm.** `ad.confirm()` tells DiscorAds where the message is. An ad not confirmed within two minutes is cancelled and its budget goes back to the advertiser.
 4. **End.** At `ad.endsAt`, the ad ends and its clicks are no longer paid.
-5. **Delete.** The next answers for that server list it as ended. `ads.takeEnded()` hands it out; your bot deletes the message, then calls `confirmRemoved()`.
+5. **Delete.** `ads.listEnded()` lists it as ended within a minute, and so do the next answers for that server, through `ads.takeEnded()`. Your bot deletes the message, then calls `confirmRemoved()`.
 {: .steps}
 
-`sendAd()` from `@discorads/sdk/discordjs` runs the first three steps, and the last one in the background. [Show an ad]({{ '/show-an-ad/' | relative_url }}) details each call.
+`sendAd()` from `@discorads/sdk/discordjs` runs the first three steps, and `initialize()` the last one, in the background. [Show an ad]({{ '/show-an-ad/' | relative_url }}) details each call.

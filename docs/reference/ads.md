@@ -3,7 +3,7 @@ ref: ads
 permalink: /reference/ads/
 redirect_from: /reference/guild-client/
 title: discorads.ads
-description: Request an ad for a server, and take the ads that ended there. Reached as discorads.ads.
+description: Request an ad for a server, and take or list the ads that ended. Reached as discorads.ads.
 ---
 
 ```ts
@@ -78,3 +78,33 @@ for (const ended of discorads.ads.takeEnded(guildId)) {
 ```
 
 Returns an array of [`EndedAd`]({{ '/reference/types/' | relative_url }}#endedad), empty when there is nothing to delete. [Show an ad]({{ '/show-an-ad/' | relative_url }}#delete-the-ads-that-ended) shows how to delete the message with discord.js.
+
+## listEnded()
+
+```ts
+listEnded(shards?: Shards): Promise<Result<EndedAds>>
+```
+
+Lists the ended ads whose message is still on Discord, on every server of your bot or on the servers of some shards, without waiting for an ad request. With discord.js, `initialize()` calls it for you every minute; call it yourself only with another library, or with `removeEndedAds: false`.
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `shards` | [`Shards`]({{ '/reference/types/' | relative_url }}#shards) | The shards this process holds. Leave it out when the process holds every server |
+
+It sends `GET /sdk/v1/ads/ended`, with `shards` and `shardCount` when you pass shards. DiscorAds finds the shard of each server with the formula of Discord, `(guild_id >> 22) % count`, and lists at most 300 ads a minute for the whole bot, shared between its processes in proportion to their shards.
+
+- **Repeated once:** yes.
+- **Fails with:** one of the [codes any call can return]({{ '/reference/result/' | relative_url }}#codes-any-call-can-return). A test key always gets an empty list.
+
+```ts
+const listed = await discorads.ads.listEnded({ ids: [0, 1], count: 16 });
+if (listed.success) {
+  for (const ended of listed.data.ads) {
+    const outcome = await deleteMessage(ended.channelId, ended.messageId);
+    if (outcome === 'deleted') await ended.confirmRemoved();
+    if (outcome === 'refused') await ended.reportRemovalFailed();
+  }
+}
+```
+
+Resolves to a [`Result`]({{ '/reference/result/' | relative_url }}) of [`EndedAds`]({{ '/reference/types/' | relative_url }}#endedads). Spread the deletions over `retryAfterSeconds`, then ask again. Report a deletion Discord refuses (`401`, `403`) with `reportRemovalFailed()`, and never retry it: Discord blocks a bot that sends too many refused requests.

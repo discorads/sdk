@@ -24,7 +24,9 @@ description: The routes behind the SDK, for bots written in another language.
 | `PUT` | `/sdk/v1/guilds/:guildId` | Turn ads back on |
 | `POST` | `/sdk/v1/guilds/:guildId/ads` | Ask for an ad |
 | `POST` | `/sdk/v1/ads/:adId/delivered` | Confirm an ad was posted |
+| `GET` | `/sdk/v1/ads/ended` | List the ended ads of the servers of some shards |
 | `POST` | `/sdk/v1/ads/:adId/removed` | Report the message of an ended ad deleted |
+| `POST` | `/sdk/v1/ads/:adId/removal-failed` | Report the message of an ended ad impossible to delete |
 
 ## Ask for an ad
 
@@ -101,6 +103,40 @@ Once the message of an ad listed in `endedAds` is deleted, report it so that it 
 
 ```http
 POST /sdk/v1/ads/ad_71d0/removed
+```
+
+## List the ended ads
+
+Lists the ended ads whose message is still on Discord, without waiting for an ad request on their server. Call it each minute, from each process of your bot.
+
+```http
+GET /sdk/v1/ads/ended?shards=0,1&shardCount=16
+```
+
+| Query | Description |
+| --- | --- |
+| `shards` | The shards this process holds, separated by commas, each below `shardCount` |
+| `shardCount` | The number of shards of the bot |
+
+Send both or neither; without them, every server of your application is listed. The shard of a server is `(guild_id >> 22) % shardCount`, the formula of Discord.
+
+```json
+{
+  "endedAds": [
+    { "id": "ad_6a1f", "messageId": "1300000000000000000", "channelId": "1200000000000000000" }
+  ],
+  "retryAfterSeconds": 60
+}
+```
+
+At most 300 ads a minute are listed for the whole bot, shared between its processes in proportion to their shards. Spread the deletions over `retryAfterSeconds`, then ask again. A test key always gets an empty list.
+
+## Report a message impossible to delete
+
+When Discord refuses to delete the message of an ended ad (`401`, `403`: the bot lost access to the channel or left the server), report it so that it leaves both lists. Do not retry the deletion: Discord blocks a bot that sends too many refused requests. It answers `204`, takes no body and can be repeated. An ad still running answers `404`.
+
+```http
+POST /sdk/v1/ads/ad_71d0/removal-failed
 ```
 
 ## Error statuses

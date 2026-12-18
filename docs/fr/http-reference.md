@@ -24,7 +24,9 @@ description: Les routes derrière le SDK, pour les bots écrits dans un autre la
 | `PUT` | `/sdk/v1/guilds/:guildId` | Réactiver les pubs |
 | `POST` | `/sdk/v1/guilds/:guildId/ads` | Demander une pub |
 | `POST` | `/sdk/v1/ads/:adId/delivered` | Confirmer qu'une pub a été postée |
+| `GET` | `/sdk/v1/ads/ended` | Lister les pubs terminées des serveurs de certains shards |
 | `POST` | `/sdk/v1/ads/:adId/removed` | Signaler supprimé le message d'une pub terminée |
+| `POST` | `/sdk/v1/ads/:adId/removal-failed` | Signaler impossible à supprimer le message d'une pub terminée |
 
 ## Demander une pub
 
@@ -101,6 +103,40 @@ Une fois supprimé le message d'une pub listée dans `endedAds`, signalez-le pou
 
 ```http
 POST /sdk/v1/ads/ad_71d0/removed
+```
+
+## Lister les pubs terminées
+
+Liste les pubs terminées dont le message est encore sur Discord, sans attendre une demande de pub sur leur serveur. Appelez-la chaque minute, depuis chaque processus de votre bot.
+
+```http
+GET /sdk/v1/ads/ended?shards=0,1&shardCount=16
+```
+
+| Paramètre | Description |
+| --- | --- |
+| `shards` | Les shards que tient ce processus, séparés par des virgules, chacun inférieur à `shardCount` |
+| `shardCount` | Le nombre de shards du bot |
+
+Envoyez les deux ou aucun ; sans eux, tous les serveurs de votre application sont listés. Le shard d'un serveur vaut `(guild_id >> 22) % shardCount`, la formule de Discord.
+
+```json
+{
+  "endedAds": [
+    { "id": "ad_6a1f", "messageId": "1300000000000000000", "channelId": "1200000000000000000" }
+  ],
+  "retryAfterSeconds": 60
+}
+```
+
+Au plus 300 pubs par minute sont listées pour tout le bot, partagées entre ses processus au prorata de leurs shards. Répartissez les suppressions sur `retryAfterSeconds`, puis redemandez. Une clé de test reçoit toujours une liste vide.
+
+## Signaler un message impossible à supprimer
+
+Quand Discord refuse de supprimer le message d'une pub terminée (`401`, `403` : le bot n'a plus accès au salon ou a quitté le serveur), signalez-le pour qu'il quitte les deux listes. Ne retentez pas la suppression : Discord bloque un bot qui envoie trop de requêtes refusées. La route répond `204`, ne prend pas de corps et peut être répétée. Une pub encore en cours répond `404`.
+
+```http
+POST /sdk/v1/ads/ad_71d0/removal-failed
 ```
 
 ## Statuts d'erreur

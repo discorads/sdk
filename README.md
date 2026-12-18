@@ -47,10 +47,11 @@ for (const ended of discorads.ads.takeEnded(guild.id)) {
 }
 ```
 
-`sendAd` from `@discorads/sdk/discordjs` does this for you.
+That only happens when a member uses your bot again on that server. To delete them within a
+minute of their end, call `discorads.ads.listEnded()` every minute from each process of your bot.
 
-With discord.js, one call registers the `/discorads` command that lets an administrator turn ads
-off, and answers it:
+With discord.js, one call does all of this in the background, shard by shard, and registers the
+`/discorads` command that lets an administrator turn ads off, and answers it:
 
 ```ts
 import { initialize, sendAd } from '@discorads/sdk/discordjs';

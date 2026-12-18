@@ -13,6 +13,7 @@ Vous créez un seul objet, le `DiscorAdsClient`. Ses appels sont rangés selon c
 | --- | --- |
 | [`discorads.ads.request(guildId, context)`]({{ '/fr/reference/ads/' | relative_url }}#request) | Demande une pub à poster sur un serveur |
 | [`discorads.ads.takeEnded(guildId)`]({{ '/fr/reference/ads/' | relative_url }}#takeended) | Remet les pubs terminées sur un serveur, dont il faut supprimer le message |
+| [`discorads.ads.listEnded(shards)`]({{ '/fr/reference/ads/' | relative_url }}#listended) | Liste les pubs terminées sur les serveurs de certains shards |
 | [`discorads.guilds.get(guildId)`]({{ '/fr/reference/guilds/' | relative_url }}#get) | Indique si les messages sponsorisés sont activés sur un serveur |
 | [`discorads.guilds.disable(guildId)`]({{ '/fr/reference/guilds/' | relative_url }}#disable), [`enable(guildId)`]({{ '/fr/reference/guilds/' | relative_url }}#enable) | Les désactive, puis les réactive |
 | [`discorads.me()`]({{ '/fr/reference/discorads-client/' | relative_url }}#me) | Lit l'application de la clé d'API |
@@ -89,7 +90,7 @@ Pour tester contre la vraie API, utilisez une clé de test : voir [Bac à sable]
 2. **Poster.** Votre bot poste `ad.message` sans le modifier, dans un message à part.
 3. **Confirmer.** `ad.confirm()` indique à DiscorAds où se trouve le message. Une pub non confirmée dans les deux minutes est annulée et son budget revient à l'annonceur.
 4. **Fin.** À `ad.endsAt`, la pub se termine et ses clics ne sont plus payés.
-5. **Supprimer.** Les réponses suivantes pour ce serveur la listent comme terminée. `ads.takeEnded()` la remet ; votre bot supprime le message, puis appelle `confirmRemoved()`.
+5. **Supprimer.** `ads.listEnded()` la liste comme terminée dans la minute, comme les réponses suivantes pour ce serveur, par `ads.takeEnded()`. Votre bot supprime le message, puis appelle `confirmRemoved()`.
 {: .steps}
 
-`sendAd()`, dans `@discorads/sdk/discordjs`, exécute les trois premières étapes, et la dernière en arrière-plan. [Afficher une pub]({{ '/fr/show-an-ad/' | relative_url }}) détaille chaque appel.
+`sendAd()`, dans `@discorads/sdk/discordjs`, exécute les trois premières étapes, et `initialize()` la dernière, en arrière-plan. [Afficher une pub]({{ '/fr/show-an-ad/' | relative_url }}) détaille chaque appel.
