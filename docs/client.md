@@ -49,7 +49,7 @@ if (!result.success) {
 result.data.message; // narrowed to Ad
 ```
 
-`error.code` is one of a closed list of codes, so a `switch` on it is exhaustive. Getting no ad is a regular outcome, not an error: [When there is no ad]({{ '/no-ad/' | relative_url }}) lists those cases, and [Result and error codes]({{ '/reference/result/' | relative_url }}) lists every code.
+`error.code` is one of a closed list of codes, so a `switch` on it is exhaustive. Getting no ad is a regular outcome, not an error: [When there is no ad]({{ '/no-ad/' | relative_url }}) lists those cases, and [Result]({{ '/reference/result/' | relative_url }}) lists every code.
 
 ## Timeouts and retries
 

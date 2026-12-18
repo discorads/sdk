@@ -1,8 +1,8 @@
 ---
 ref: result
 permalink: /fr/reference/result/
-title: Result et codes d'erreur
-description: La valeur en laquelle chaque appel se résout, et chaque code que peut porter un appel en échec.
+title: Result
+description: Chaque appel se résout en un Result au lieu de lever une exception. En cas d'échec, son erreur porte l'un des codes de cette page.
 ---
 
 ```ts

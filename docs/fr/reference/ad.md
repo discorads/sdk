@@ -1,21 +1,17 @@
 ---
-ref: types
-permalink: /fr/reference/types/
-title: Types
-description: Les objets que le SDK renvoie et accepte, propriété par propriété.
+ref: ad
+permalink: /fr/reference/ad/
+redirect_from: /fr/reference/types/
+title: Ad
+description: Une pub à poster, renvoyée par ads.request().
 ---
 
 ```ts
 import type {
   Ad, AdActionRow, AdDelivery, AdEmbed, AdLinkButton, AdMessage,
-  Application, ApplicationMode, EndedAd, EndedAds, Guild, GuildContext,
-  RequestAdOptions, Shards,
+  EndedAd, EndedAds, GuildContext, RequestAdOptions, Shards,
 } from '@discorads/sdk';
 ```
-
-## Ad
-
-Une pub à poster, renvoyée par `ads.request()`.
 
 | Propriété | Type | Description |
 | --- | --- | --- |
@@ -108,16 +104,6 @@ Les shards que tient un processus de votre bot, parmi tous les shards du bot.
 | `ids` | `readonly number[]` | Les shards du processus, comme `client.shard.ids` |
 | `count` | `number` | Le nombre de shards du bot, comme `client.shard.count` |
 
-## Guild
-
-L'état de l'interrupteur d'un serveur, renvoyé par `guilds.get()` et `guilds.enable()`.
-
-| Propriété | Type | Description |
-| --- | --- | --- |
-| `guildId` | `string` | Identifiant du serveur |
-| `enabled` | `boolean` | Si les messages sponsorisés sont activés |
-| `disabledAt` | `string | null` | Quand un administrateur les a désactivés, en date ISO 8601 ; `null` tant qu'ils sont activés |
-
 ## GuildContext
 
 Ce que votre bot sait d'un serveur, envoyé avec chaque demande de pub pour que DiscorAds le reconnaisse. Chaque propriété est facultative.
@@ -138,21 +124,3 @@ Les options de `ads.request()` : un `GuildContext`, plus une propriété qui res
 | Propriété | Type | Description |
 | --- | --- | --- |
 | `nsfw` | `boolean` | `true` dans un salon réservé aux adultes : `ads.request()` échoue avec `CHANNEL_NOT_ELIGIBLE` sans appeler l'API |
-
-## Application
-
-L'application à laquelle appartient une clé d'API, renvoyée par `me()`.
-
-| Propriété | Type | Description |
-| --- | --- | --- |
-| `id` | `string` | Identifiant de l'application |
-| `name` | `string` | Nom de l'application |
-| `mode` | `ApplicationMode` | `'test'` ou `'live'` |
-
-## ApplicationMode
-
-```ts
-type ApplicationMode = 'live' | 'test';
-```
-
-`'test'` pour une clé qui commence par `da_test_` et renvoie des pubs d'exemple, `'live'` pour une clé qui commence par `da_live_` et renvoie de vraies pubs.

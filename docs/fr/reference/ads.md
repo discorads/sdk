@@ -2,7 +2,7 @@
 ref: ads
 permalink: /fr/reference/ads/
 redirect_from: /fr/reference/guild-client/
-title: discorads.ads
+title: Ads
 description: Demander une pub pour un serveur, et récupérer ou lister les pubs terminées. Accessible par discorads.ads.
 ---
 
@@ -57,7 +57,7 @@ const result = await discorads.ads.request(interaction.guildId, {
 });
 ```
 
-Se résout en [`Result`]({{ '/fr/reference/result/' | relative_url }}) d'[`Ad`]({{ '/fr/reference/types/' | relative_url }}#ad). Postez `ad.message`, puis appelez `ad.confirm()` avec l'endroit où il est parti.
+Se résout en [`Result`]({{ '/fr/reference/result/' | relative_url }}) d'[`Ad`]({{ '/fr/reference/ad/' | relative_url }}). Postez `ad.message`, puis appelez `ad.confirm()` avec l'endroit où il est parti.
 
 ## takeEnded()
 
@@ -77,7 +77,7 @@ for (const ended of discorads.ads.takeEnded(guildId)) {
 }
 ```
 
-Renvoie un tableau d'[`EndedAd`]({{ '/fr/reference/types/' | relative_url }}#endedad), vide quand il n'y a rien à supprimer. [Afficher une pub]({{ '/fr/show-an-ad/' | relative_url }}#supprimer-les-pubs-terminées) montre comment supprimer le message avec discord.js.
+Renvoie un tableau d'[`EndedAd`]({{ '/fr/reference/ad/' | relative_url }}#endedad), vide quand il n'y a rien à supprimer. [Afficher une pub]({{ '/fr/show-an-ad/' | relative_url }}#supprimer-les-pubs-terminées) montre comment supprimer le message avec discord.js.
 
 ## listEnded()
 
@@ -89,7 +89,7 @@ Liste les pubs terminées dont le message est encore sur Discord, sur tous les s
 
 | Paramètre | Type | Description |
 | --- | --- | --- |
-| `shards` | [`Shards`]({{ '/fr/reference/types/' | relative_url }}#shards) | Les shards que tient ce processus. Omettez-le quand le processus tient tous les serveurs |
+| `shards` | [`Shards`]({{ '/fr/reference/ad/' | relative_url }}#shards) | Les shards que tient ce processus. Omettez-le quand le processus tient tous les serveurs |
 
 Elle envoie `GET /sdk/v1/ads?status=ended`, avec `shards` et `shardCount` quand vous passez des shards. DiscorAds trouve le shard de chaque serveur avec la formule de Discord, `(guild_id >> 22) % count`, et liste au plus 300 pubs par minute pour tout le bot, partagées entre ses processus au prorata de leurs shards.
 
@@ -107,4 +107,4 @@ if (listed.success) {
 }
 ```
 
-Se résout en [`Result`]({{ '/fr/reference/result/' | relative_url }}) d'[`EndedAds`]({{ '/fr/reference/types/' | relative_url }}#endedads). Répartissez les suppressions sur `retryAfterSeconds`, puis redemandez. Signalez une suppression que Discord refuse (`401`, `403`) avec `reportRemovalFailed()`, et ne la retentez jamais : Discord bloque un bot qui envoie trop de requêtes refusées.
+Se résout en [`Result`]({{ '/fr/reference/result/' | relative_url }}) d'[`EndedAds`]({{ '/fr/reference/ad/' | relative_url }}#endedads). Répartissez les suppressions sur `retryAfterSeconds`, puis redemandez. Signalez une suppression que Discord refuse (`401`, `403`) avec `reportRemovalFailed()`, et ne la retentez jamais : Discord bloque un bot qui envoie trop de requêtes refusées.

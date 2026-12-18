@@ -38,7 +38,7 @@ L'appel a échoué entre votre bot, DiscorAds et Discord. Votre bot continue de 
 | `INVALID_RESPONSE` | La réponse est illisible |
 | `DELIVERY_FAILED` | `sendAd()` seulement : Discord a refusé le message |
 
-[Result et codes d'erreur]({{ '/fr/reference/result/' | relative_url }}) donne la liste complète, avec le statut HTTP derrière chaque code.
+La page [Result]({{ '/fr/reference/result/' | relative_url }}) donne la liste complète, avec le statut HTTP derrière chaque code.
 
 ## Une seule vérification pour tous les cas
 

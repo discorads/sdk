@@ -49,7 +49,7 @@ if (!result.success) {
 result.data.message; // affiné en Ad
 ```
 
-`error.code` appartient à une liste fermée de codes : un `switch` sur lui est exhaustif. Ne pas recevoir de pub est une issue normale, pas une erreur : [Quand il n'y a pas de pub]({{ '/fr/no-ad/' | relative_url }}) liste ces cas, et [Result et codes d'erreur]({{ '/fr/reference/result/' | relative_url }}) liste tous les codes.
+`error.code` appartient à une liste fermée de codes : un `switch` sur lui est exhaustif. Ne pas recevoir de pub est une issue normale, pas une erreur : [Quand il n'y a pas de pub]({{ '/fr/no-ad/' | relative_url }}) liste ces cas, et [Result]({{ '/fr/reference/result/' | relative_url }}) liste tous les codes.
 
 ## Délais et relances
 

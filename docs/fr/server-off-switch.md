@@ -80,7 +80,7 @@ initialize(discorads, client, { registerCommand: false });
 
 `discoradsCommand` est une simple définition de commande : elle va là où vont vos autres commandes, y compris dans un script de déploiement que vous avez déjà.
 
-`initialize()` répond toujours à la commande. Pour router les interactions vous-même sans `initialize()`, appelez `handleInteraction(discorads, interaction)` : voir l'[adaptateur discord.js]({{ '/fr/reference/discordjs/' | relative_url }}#handleinteraction).
+`initialize()` répond toujours à la commande. Pour router les interactions vous-même sans `initialize()`, appelez `handleInteraction(discorads, interaction)` : voir [`handleInteraction()`]({{ '/fr/reference/handle-interaction/' | relative_url }}).
 
 ## Sans discord.js
 

@@ -65,4 +65,4 @@ if (me.success && me.data.mode === 'live') {
 }
 ```
 
-Resolves to a [`Result`]({{ '/reference/result/' | relative_url }}) of [`Application`]({{ '/reference/types/' | relative_url }}#application).
+Resolves to a [`Result`]({{ '/reference/result/' | relative_url }}) of [`Application`]({{ '/reference/application/' | relative_url }}).

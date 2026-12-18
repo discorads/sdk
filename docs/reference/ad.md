@@ -1,21 +1,17 @@
 ---
-ref: types
-permalink: /reference/types/
-title: Types
-description: The objects the SDK returns and accepts, property by property.
+ref: ad
+permalink: /reference/ad/
+redirect_from: /reference/types/
+title: Ad
+description: An ad to post, returned by ads.request().
 ---
 
 ```ts
 import type {
   Ad, AdActionRow, AdDelivery, AdEmbed, AdLinkButton, AdMessage,
-  Application, ApplicationMode, EndedAd, EndedAds, Guild, GuildContext,
-  RequestAdOptions, Shards,
+  EndedAd, EndedAds, GuildContext, RequestAdOptions, Shards,
 } from '@discorads/sdk';
 ```
-
-## Ad
-
-An ad to post, returned by `ads.request()`.
 
 | Property | Type | Description |
 | --- | --- | --- |
@@ -108,16 +104,6 @@ The shards one process of your bot holds, out of all the shards of the bot.
 | `ids` | `readonly number[]` | The shards of the process, such as `client.shard.ids` |
 | `count` | `number` | The number of shards of the bot, such as `client.shard.count` |
 
-## Guild
-
-The state of the off switch of a server, returned by `guilds.get()` and `guilds.enable()`.
-
-| Property | Type | Description |
-| --- | --- | --- |
-| `guildId` | `string` | Identifier of the server |
-| `enabled` | `boolean` | Whether sponsored messages are on |
-| `disabledAt` | `string | null` | When an administrator turned them off, as an ISO 8601 date; `null` while they are on |
-
 ## GuildContext
 
 What your bot knows about a server, sent with each ad request so DiscorAds can recognise it. Every property is optional.
@@ -138,21 +124,3 @@ The options of `ads.request()`: a `GuildContext`, plus a property that stays in 
 | Property | Type | Description |
 | --- | --- | --- |
 | `nsfw` | `boolean` | `true` in an age-restricted channel: `ads.request()` fails with `CHANNEL_NOT_ELIGIBLE` without calling the API |
-
-## Application
-
-The application an API key belongs to, returned by `me()`.
-
-| Property | Type | Description |
-| --- | --- | --- |
-| `id` | `string` | Identifier of the application |
-| `name` | `string` | Name of the application |
-| `mode` | `ApplicationMode` | `'test'` or `'live'` |
-
-## ApplicationMode
-
-```ts
-type ApplicationMode = 'live' | 'test';
-```
-
-`'test'` for a key that starts with `da_test_` and returns sample ads, `'live'` for a key that starts with `da_live_` and returns real ads.

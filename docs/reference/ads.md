@@ -2,7 +2,7 @@
 ref: ads
 permalink: /reference/ads/
 redirect_from: /reference/guild-client/
-title: discorads.ads
+title: Ads
 description: Request an ad for a server, and take or list the ads that ended. Reached as discorads.ads.
 ---
 
@@ -57,7 +57,7 @@ const result = await discorads.ads.request(interaction.guildId, {
 });
 ```
 
-Resolves to a [`Result`]({{ '/reference/result/' | relative_url }}) of [`Ad`]({{ '/reference/types/' | relative_url }}#ad). Post `ad.message`, then call `ad.confirm()` with where it went.
+Resolves to a [`Result`]({{ '/reference/result/' | relative_url }}) of [`Ad`]({{ '/reference/ad/' | relative_url }}). Post `ad.message`, then call `ad.confirm()` with where it went.
 
 ## takeEnded()
 
@@ -77,7 +77,7 @@ for (const ended of discorads.ads.takeEnded(guildId)) {
 }
 ```
 
-Returns an array of [`EndedAd`]({{ '/reference/types/' | relative_url }}#endedad), empty when there is nothing to delete. [Show an ad]({{ '/show-an-ad/' | relative_url }}#delete-the-ads-that-ended) shows how to delete the message with discord.js.
+Returns an array of [`EndedAd`]({{ '/reference/ad/' | relative_url }}#endedad), empty when there is nothing to delete. [Show an ad]({{ '/show-an-ad/' | relative_url }}#delete-the-ads-that-ended) shows how to delete the message with discord.js.
 
 ## listEnded()
 
@@ -89,7 +89,7 @@ Lists the ended ads whose message is still on Discord, on every server of your b
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `shards` | [`Shards`]({{ '/reference/types/' | relative_url }}#shards) | The shards this process holds. Leave it out when the process holds every server |
+| `shards` | [`Shards`]({{ '/reference/ad/' | relative_url }}#shards) | The shards this process holds. Leave it out when the process holds every server |
 
 It sends `GET /sdk/v1/ads?status=ended`, with `shards` and `shardCount` when you pass shards. DiscorAds finds the shard of each server with the formula of Discord, `(guild_id >> 22) % count`, and lists at most 300 ads a minute for the whole bot, shared between its processes in proportion to their shards.
 
@@ -107,4 +107,4 @@ if (listed.success) {
 }
 ```
 
-Resolves to a [`Result`]({{ '/reference/result/' | relative_url }}) of [`EndedAds`]({{ '/reference/types/' | relative_url }}#endedads). Spread the deletions over `retryAfterSeconds`, then ask again. Report a deletion Discord refuses (`401`, `403`) with `reportRemovalFailed()`, and never retry it: Discord blocks a bot that sends too many refused requests.
+Resolves to a [`Result`]({{ '/reference/result/' | relative_url }}) of [`EndedAds`]({{ '/reference/ad/' | relative_url }}#endedads). Spread the deletions over `retryAfterSeconds`, then ask again. Report a deletion Discord refuses (`401`, `403`) with `reportRemovalFailed()`, and never retry it: Discord blocks a bot that sends too many refused requests.

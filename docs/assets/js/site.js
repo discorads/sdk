@@ -65,9 +65,15 @@ function setUpThemeToggle() {
 
 function collapseMenuOnSmallScreens() {
   const side = document.getElementById('side');
-  if (side && window.matchMedia('(max-width: 59.99rem)').matches) {
-    side.removeAttribute('open');
+  if (!side || !window.matchMedia('(max-width: 59.99rem)').matches) {
+    return;
   }
+  side.removeAttribute('open');
+  document.addEventListener('click', (event) => {
+    if (side.open && event.target instanceof Node && !side.contains(event.target)) {
+      side.removeAttribute('open');
+    }
+  });
 }
 
 const WINDOW_FILES = {

@@ -42,39 +42,118 @@
         en: Display rules
         fr: Règles d'affichage
 - title:
-    en: API reference
-    fr: Référence de l'API
+    en: "@discorads/sdk"
+    fr: "@discorads/sdk"
+  code: true
   items:
     - ref: discorads-client
       url: /reference/discorads-client/
+      code: true
+      kind:
+        en: Classes
+        fr: Classes
       title:
         en: DiscorAdsClient
         fr: DiscorAdsClient
     - ref: ads
       url: /reference/ads/
+      code: true
+      kind:
+        en: Classes
+        fr: Classes
       title:
-        en: discorads.ads
-        fr: discorads.ads
+        en: Ads
+        fr: Ads
     - ref: guilds
       url: /reference/guilds/
+      code: true
+      kind:
+        en: Classes
+        fr: Classes
       title:
-        en: discorads.guilds
-        fr: discorads.guilds
+        en: Guilds
+        fr: Guilds
     - ref: result
       url: /reference/result/
-      title:
-        en: Result and error codes
-        fr: Result et codes d'erreur
-    - ref: types
-      url: /reference/types/
-      title:
+      code: true
+      kind:
         en: Types
         fr: Types
-    - ref: discordjs
-      url: /reference/discordjs/
       title:
-        en: discord.js adapter
-        fr: Adaptateur discord.js
+        en: Result
+        fr: Result
+    - ref: ad
+      url: /reference/ad/
+      code: true
+      kind:
+        en: Types
+        fr: Types
+      title:
+        en: Ad
+        fr: Ad
+    - ref: guild
+      url: /reference/guild/
+      code: true
+      kind:
+        en: Types
+        fr: Types
+      title:
+        en: Guild
+        fr: Guild
+    - ref: application
+      url: /reference/application/
+      code: true
+      kind:
+        en: Types
+        fr: Types
+      title:
+        en: Application
+        fr: Application
+- title:
+    en: "@discorads/sdk/discordjs"
+    fr: "@discorads/sdk/discordjs"
+  code: true
+  items:
+    - ref: initialize
+      url: /reference/initialize/
+      code: true
+      kind:
+        en: Functions
+        fr: Fonctions
+      title:
+        en: initialize()
+        fr: initialize()
+    - ref: send-ad
+      url: /reference/send-ad/
+      code: true
+      kind:
+        en: Functions
+        fr: Fonctions
+      title:
+        en: sendAd()
+        fr: sendAd()
+    - ref: handle-interaction
+      url: /reference/handle-interaction/
+      code: true
+      kind:
+        en: Functions
+        fr: Fonctions
+      title:
+        en: handleInteraction()
+        fr: handleInteraction()
+    - ref: discorads-command
+      url: /reference/discorads-command/
+      code: true
+      kind:
+        en: Variables
+        fr: Variables
+      title:
+        en: discoradsCommand
+        fr: discoradsCommand
+- title:
+    en: Resources
+    fr: Ressources
+  items:
     - ref: http-reference
       url: /http-reference/
       title:
