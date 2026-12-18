@@ -50,7 +50,8 @@ interface SdkError {
 | `INVALID_API_KEY` | No key was given to the client, and nothing was sent; or the API answered `401` |
 | `APPLICATION_DISABLED` | Your application was turned off: the API answered `403` |
 | `INVALID_REQUEST` | The values given do not match what the API takes, and nothing was sent; or the API answered `400` |
-| `NOT_FOUND` | The API answered `404`, for instance to `confirmRemoved()` on an ad still running |
+| `NOT_FOUND` | The API answered `404`, for instance to `ad.confirm()` on an ad your application was never served |
+| `CONFLICT` | The API answered `409`: the ad can no longer take that state, for instance `confirmRemoved()` on an ad still running |
 | `RATE_LIMITED` | Too many calls: the API answered `429` |
 | `TIMEOUT` | No answer within `timeoutMs` |
 | `NETWORK_ERROR` | The API could not be reached |

@@ -14,6 +14,7 @@ description: Ce qui a changé dans chaque version du paquet.
 - `AdMessage` est typé dans la forme de l'API Discord (`AdEmbed`, `AdActionRow`, `AdLinkButton`) : `followUp(ad.message)` et `channel.send(ad.message)` compilent avec discord.js, sans conversion. Une réponse dont le message n'a pas cette forme échoue avec `INVALID_RESPONSE`.
 - La dépendance pair discord.js passe à `^14.22.0`, première version avec l'événement `clientReady`.
 - `initialize()` supprime en arrière-plan les messages des pubs terminées, dans la minute qui suit leur fin, sans attendre qu'un membre utilise le bot sur leur serveur. Chaque processus ne demande que ses shards (`client.shard`, ou la nouvelle option `shards`) et supprime un message à la fois. `removeEndedAds: false` la désactive.
+- **Changement cassant, API HTTP :** les routes des pubs deviennent une collection et ses éléments. `PATCH /sdk/v1/ads/:adId` avec `status` (`delivered`, `removed`, `removal_failed`) remplace `POST /sdk/v1/ads/:adId/delivered` et `/removed` ; `GET /sdk/v1/ads?status=ended` liste les pubs terminées. Une pub qui ne peut plus prendre l'état répond `409`, le nouveau code `CONFLICT`, là où elle répondait `404`.
 - `discorads.ads.listEnded(shards?)` liste les pubs terminées de tous les serveurs, ou de certains shards, pour les bots sans discord.js.
 - `EndedAd.reportRemovalFailed()` signale un message que Discord refuse de supprimer (`401`, `403`), pour qu'il ne soit plus listé. `sendAd()` signale un tel message au lieu de le retenter à chaque demande, et supprime les pubs terminées une par une.
 

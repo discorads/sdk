@@ -26,7 +26,7 @@ Une pub à poster, renvoyée par `ads.request()`.
 
 | Méthode | Renvoie | Description |
 | --- | --- | --- |
-| `confirm(delivery: AdDelivery)` | `Promise<Result<void>>` | Indique où le message a été posté. Appelle `POST /sdk/v1/ads/:adId/delivered`, répété une fois en cas d'échec. Confirmer deux fois ne change rien |
+| `confirm(delivery: AdDelivery)` | `Promise<Result<void>>` | Indique où le message a été posté. Appelle `PATCH /sdk/v1/ads/:adId` avec l'état `delivered`, répété une fois en cas d'échec. Confirmer deux fois ne change rien |
 
 Une pub non confirmée dans les deux minutes est annulée et son budget revient à l'annonceur.
 
@@ -87,8 +87,8 @@ Une pub postée et terminée, renvoyée par `ads.takeEnded()` et `ads.listEnded(
 
 | Méthode | Renvoie | Description |
 | --- | --- | --- |
-| `confirmRemoved()` | `Promise<Result<void>>` | Signale le message supprimé. Appelle `POST /sdk/v1/ads/:adId/removed`, répété une fois en cas d'échec. Signaler deux fois ne change rien |
-| `reportRemovalFailed()` | `Promise<Result<void>>` | Signale que Discord refuse de supprimer le message, pour qu'il ne soit plus listé. Appelle `POST /sdk/v1/ads/:adId/removal-failed`, répété une fois en cas d'échec. Signaler deux fois ne change rien |
+| `confirmRemoved()` | `Promise<Result<void>>` | Signale le message supprimé. Appelle `PATCH /sdk/v1/ads/:adId` avec l'état `removed`, répété une fois en cas d'échec. Signaler deux fois ne change rien |
+| `reportRemovalFailed()` | `Promise<Result<void>>` | Signale que Discord refuse de supprimer le message, pour qu'il ne soit plus listé. Appelle `PATCH /sdk/v1/ads/:adId` avec l'état `removal_failed`, répété une fois en cas d'échec. Signaler deux fois ne change rien |
 
 ## EndedAds
 

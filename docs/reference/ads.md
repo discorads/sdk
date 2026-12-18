@@ -91,7 +91,7 @@ Lists the ended ads whose message is still on Discord, on every server of your b
 | --- | --- | --- |
 | `shards` | [`Shards`]({{ '/reference/types/' | relative_url }}#shards) | The shards this process holds. Leave it out when the process holds every server |
 
-It sends `GET /sdk/v1/ads/ended`, with `shards` and `shardCount` when you pass shards. DiscorAds finds the shard of each server with the formula of Discord, `(guild_id >> 22) % count`, and lists at most 300 ads a minute for the whole bot, shared between its processes in proportion to their shards.
+It sends `GET /sdk/v1/ads?status=ended`, with `shards` and `shardCount` when you pass shards. DiscorAds finds the shard of each server with the formula of Discord, `(guild_id >> 22) % count`, and lists at most 300 ads a minute for the whole bot, shared between its processes in proportion to their shards.
 
 - **Repeated once:** yes.
 - **Fails with:** one of the [codes any call can return]({{ '/reference/result/' | relative_url }}#codes-any-call-can-return). A test key always gets an empty list.

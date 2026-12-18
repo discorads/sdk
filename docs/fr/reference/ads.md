@@ -91,7 +91,7 @@ Liste les pubs terminées dont le message est encore sur Discord, sur tous les s
 | --- | --- | --- |
 | `shards` | [`Shards`]({{ '/fr/reference/types/' | relative_url }}#shards) | Les shards que tient ce processus. Omettez-le quand le processus tient tous les serveurs |
 
-Elle envoie `GET /sdk/v1/ads/ended`, avec `shards` et `shardCount` quand vous passez des shards. DiscorAds trouve le shard de chaque serveur avec la formule de Discord, `(guild_id >> 22) % count`, et liste au plus 300 pubs par minute pour tout le bot, partagées entre ses processus au prorata de leurs shards.
+Elle envoie `GET /sdk/v1/ads?status=ended`, avec `shards` et `shardCount` quand vous passez des shards. DiscorAds trouve le shard de chaque serveur avec la formule de Discord, `(guild_id >> 22) % count`, et liste au plus 300 pubs par minute pour tout le bot, partagées entre ses processus au prorata de leurs shards.
 
 - **Répété une fois :** oui.
 - **Échoue avec :** l'un des [codes que tout appel peut renvoyer]({{ '/fr/reference/result/' | relative_url }}#codes-que-tout-appel-peut-renvoyer). Une clé de test reçoit toujours une liste vide.

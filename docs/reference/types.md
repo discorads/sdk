@@ -26,7 +26,7 @@ An ad to post, returned by `ads.request()`.
 
 | Method | Returns | Description |
 | --- | --- | --- |
-| `confirm(delivery: AdDelivery)` | `Promise<Result<void>>` | Reports where the message was posted. Calls `POST /sdk/v1/ads/:adId/delivered`, repeated once on failure. Confirming twice changes nothing |
+| `confirm(delivery: AdDelivery)` | `Promise<Result<void>>` | Reports where the message was posted. Calls `PATCH /sdk/v1/ads/:adId` with the status `delivered`, repeated once on failure. Confirming twice changes nothing |
 
 An ad not confirmed within two minutes is cancelled and its budget goes back to the advertiser.
 
@@ -87,8 +87,8 @@ A posted ad that ended, returned by `ads.takeEnded()` and `ads.listEnded()`. Ext
 
 | Method | Returns | Description |
 | --- | --- | --- |
-| `confirmRemoved()` | `Promise<Result<void>>` | Reports the message deleted. Calls `POST /sdk/v1/ads/:adId/removed`, repeated once on failure. Reporting twice changes nothing |
-| `reportRemovalFailed()` | `Promise<Result<void>>` | Reports that Discord refuses to delete the message, so that it is no longer listed. Calls `POST /sdk/v1/ads/:adId/removal-failed`, repeated once on failure. Reporting twice changes nothing |
+| `confirmRemoved()` | `Promise<Result<void>>` | Reports the message deleted. Calls `PATCH /sdk/v1/ads/:adId` with the status `removed`, repeated once on failure. Reporting twice changes nothing |
+| `reportRemovalFailed()` | `Promise<Result<void>>` | Reports that Discord refuses to delete the message, so that it is no longer listed. Calls `PATCH /sdk/v1/ads/:adId` with the status `removal_failed`, repeated once on failure. Reporting twice changes nothing |
 
 ## EndedAds
 

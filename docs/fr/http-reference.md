@@ -23,10 +23,8 @@ description: Les routes derrière le SDK, pour les bots écrits dans un autre la
 | `DELETE` | `/sdk/v1/guilds/:guildId` | Désactiver les pubs |
 | `PUT` | `/sdk/v1/guilds/:guildId` | Réactiver les pubs |
 | `POST` | `/sdk/v1/guilds/:guildId/ads` | Demander une pub |
-| `POST` | `/sdk/v1/ads/:adId/delivered` | Confirmer qu'une pub a été postée |
-| `GET` | `/sdk/v1/ads/ended` | Lister les pubs terminées des serveurs de certains shards |
-| `POST` | `/sdk/v1/ads/:adId/removed` | Signaler supprimé le message d'une pub terminée |
-| `POST` | `/sdk/v1/ads/:adId/removal-failed` | Signaler impossible à supprimer le message d'une pub terminée |
+| `GET` | `/sdk/v1/ads?status=ended` | Lister les pubs terminées des serveurs de certains shards |
+| `PATCH` | `/sdk/v1/ads/:adId` | Signaler l'état d'une pub : postée, son message supprimé, ou impossible à supprimer |
 
 ## Demander une pub
 
@@ -89,40 +87,49 @@ Pas de pub, ce qui reste un `200` :
 
 Un serveur que DiscorAds n'a jamais vu répond `200` avec `"enabled": true` et `"disabledAt": null`.
 
-## Confirmer
+## Signaler l'état d'une pub
+
+`PATCH /sdk/v1/ads/:adId` prend le nouvel état de la pub dans `status`. La route répond `204` et peut être répétée.
+
+| `status` | Quand |
+| --- | --- |
+| `delivered` | La pub est postée, avec `messageId` et `channelId` |
+| `removed` | Le message d'une pub terminée est supprimé, ou quelqu'un l'a déjà supprimé |
+| `removal_failed` | Discord refuse de le supprimer (`401`, `403` : le bot n'a plus accès au salon ou a quitté le serveur) |
 
 ```http
-POST /sdk/v1/ads/ad_8f2c/delivered
+PATCH /sdk/v1/ads/ad_8f2c
 
-{ "messageId": "1300000000000000000", "channelId": "1200000000000000000" }
+{ "status": "delivered", "messageId": "1300000000000000000", "channelId": "1200000000000000000" }
 ```
-
-## Signaler un message supprimé
-
-Une fois supprimé le message d'une pub listée dans `endedAds`, signalez-le pour qu'il quitte la liste. La route répond `204`, ne prend pas de corps et peut être répétée. Une pub encore en cours répond `404`.
 
 ```http
-POST /sdk/v1/ads/ad_71d0/removed
+PATCH /sdk/v1/ads/ad_71d0
+
+{ "status": "removed" }
 ```
+
+Une pub `removed` ou `removal_failed` quitte les deux listes de pubs terminées. Après `removal_failed`, ne retentez pas la suppression : Discord bloque un bot qui envoie trop de requêtes refusées. Une pub qui ne peut plus prendre l'état répond `409` : `delivered` après son annulation faute de confirmation, `removed` ou `removal_failed` tant qu'elle tourne, ou l'un après l'autre.
 
 ## Lister les pubs terminées
 
 Liste les pubs terminées dont le message est encore sur Discord, sans attendre une demande de pub sur leur serveur. Appelez-la chaque minute, depuis chaque processus de votre bot.
 
 ```http
-GET /sdk/v1/ads/ended?shards=0,1&shardCount=16
+GET /sdk/v1/ads?status=ended&shards=0,1&shardCount=16
 ```
 
 | Paramètre | Description |
 | --- | --- |
+| `status` | `ended`, obligatoire |
 | `shards` | Les shards que tient ce processus, séparés par des virgules, chacun inférieur à `shardCount` |
 | `shardCount` | Le nombre de shards du bot |
 
-Envoyez les deux ou aucun ; sans eux, tous les serveurs de votre application sont listés. Le shard d'un serveur vaut `(guild_id >> 22) % shardCount`, la formule de Discord.
+Envoyez `shards` et `shardCount` ensemble ou aucun des deux ; sans eux, tous les serveurs de votre application sont listés. Le shard d'un serveur vaut `(guild_id >> 22) % shardCount`, la formule de Discord.
 
 ```json
 {
-  "endedAds": [
+  "ads": [
     { "id": "ad_6a1f", "messageId": "1300000000000000000", "channelId": "1200000000000000000" }
   ],
   "retryAfterSeconds": 60
@@ -130,14 +137,6 @@ Envoyez les deux ou aucun ; sans eux, tous les serveurs de votre application son
 ```
 
 Au plus 300 pubs par minute sont listées pour tout le bot, partagées entre ses processus au prorata de leurs shards. Répartissez les suppressions sur `retryAfterSeconds`, puis redemandez. Une clé de test reçoit toujours une liste vide.
-
-## Signaler un message impossible à supprimer
-
-Quand Discord refuse de supprimer le message d'une pub terminée (`401`, `403` : le bot n'a plus accès au salon ou a quitté le serveur), signalez-le pour qu'il quitte les deux listes. Ne retentez pas la suppression : Discord bloque un bot qui envoie trop de requêtes refusées. La route répond `204`, ne prend pas de corps et peut être répétée. Une pub encore en cours répond `404`.
-
-```http
-POST /sdk/v1/ads/ad_71d0/removal-failed
-```
 
 ## Statuts d'erreur
 
@@ -147,4 +146,5 @@ POST /sdk/v1/ads/ad_71d0/removal-failed
 | `401` | La clé est absente ou fausse |
 | `403` | L'application a été désactivée |
 | `404` | Pub inconnue |
+| `409` | La pub ne peut plus prendre l'état signalé |
 | `429` | Trop d'appels ; lisez l'en-tête `Retry-After` |
