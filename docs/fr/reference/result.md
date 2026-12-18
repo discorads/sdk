@@ -50,7 +50,8 @@ interface SdkError {
 | `INVALID_API_KEY` | Aucune clé n'a été donnée au client, et rien n'a été envoyé ; ou l'API a répondu `401` |
 | `APPLICATION_DISABLED` | Votre application a été désactivée : l'API a répondu `403` |
 | `INVALID_REQUEST` | Les valeurs données ne correspondent pas à ce que l'API accepte, et rien n'a été envoyé ; ou l'API a répondu `400` |
-| `NOT_FOUND` | L'API a répondu `404`, par exemple à `confirmRemoved()` sur une pub encore en cours |
+| `NOT_FOUND` | L'API a répondu `404`, par exemple à `ad.confirm()` sur une pub jamais servie à votre application |
+| `CONFLICT` | L'API a répondu `409` : la pub ne peut plus prendre cet état, par exemple `confirmRemoved()` sur une pub encore en cours |
 | `RATE_LIMITED` | Trop d'appels : l'API a répondu `429` |
 | `TIMEOUT` | Pas de réponse en `timeoutMs` |
 | `NETWORK_ERROR` | L'API est injoignable |

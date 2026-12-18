@@ -29,6 +29,7 @@ describe('when something goes wrong', () => {
     [401, 'INVALID_API_KEY'],
     [403, 'APPLICATION_DISABLED'],
     [404, 'NOT_FOUND'],
+    [409, 'CONFLICT'],
     [418, 'INVALID_RESPONSE'],
   ])('maps status %i to %s without retrying', async (status, code) => {
     api.reply(() => ({ status }));

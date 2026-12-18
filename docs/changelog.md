@@ -13,6 +13,10 @@ description: What changed in each version of the package.
 - New error code `REGISTRATION_FAILED`.
 - `AdMessage` is typed in the shape of the Discord API (`AdEmbed`, `AdActionRow`, `AdLinkButton`): `followUp(ad.message)` and `channel.send(ad.message)` compile with discord.js, with no cast. An answer whose message does not have that shape fails with `INVALID_RESPONSE`.
 - The discord.js peer dependency moves to `^14.22.0`, the first version with the `clientReady` event.
+- `initialize()` deletes the messages of ended ads in the background, within a minute of their end, without waiting for a member to use the bot on their server. Each process asks only for its shards (`client.shard`, or the new `shards` option) and deletes one message at a time. `removeEndedAds: false` turns it off.
+- **Breaking, HTTP API:** the ad routes are a collection and its items. `PATCH /sdk/v1/ads/:adId` with `status` (`delivered`, `removed`, `removal_failed`) replaces `POST /sdk/v1/ads/:adId/delivered` and `/removed`; `GET /sdk/v1/ads?status=ended` lists the ended ads. An ad that can no longer take the state answers `409`, the new code `CONFLICT`, where it answered `404`.
+- `discorads.ads.listEnded(shards?)` lists the ended ads of every server, or of some shards, for bots without discord.js.
+- `EndedAd.reportRemovalFailed()` reports a message Discord refuses to delete (`401`, `403`), so that it is no longer listed. `sendAd()` reports such a message instead of trying it again at each request, and deletes the ended ads one at a time.
 
 ## 0.1.0-beta.2
 

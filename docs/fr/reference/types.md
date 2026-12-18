@@ -8,8 +8,8 @@ description: Les objets que le SDK renvoie et accepte, propriété par propriét
 ```ts
 import type {
   Ad, AdActionRow, AdDelivery, AdEmbed, AdLinkButton, AdMessage,
-  Application, ApplicationMode, EndedAd, Guild, GuildContext,
-  RequestAdOptions,
+  Application, ApplicationMode, EndedAd, EndedAds, Guild, GuildContext,
+  RequestAdOptions, Shards,
 } from '@discorads/sdk';
 ```
 
@@ -26,7 +26,7 @@ Une pub à poster, renvoyée par `ads.request()`.
 
 | Méthode | Renvoie | Description |
 | --- | --- | --- |
-| `confirm(delivery: AdDelivery)` | `Promise<Result<void>>` | Indique où le message a été posté. Appelle `POST /sdk/v1/ads/:adId/delivered`, répété une fois en cas d'échec. Confirmer deux fois ne change rien |
+| `confirm(delivery: AdDelivery)` | `Promise<Result<void>>` | Indique où le message a été posté. Appelle `PATCH /sdk/v1/ads/:adId` avec l'état `delivered`, répété une fois en cas d'échec. Confirmer deux fois ne change rien |
 
 Une pub non confirmée dans les deux minutes est annulée et son budget revient à l'annonceur.
 
@@ -77,7 +77,7 @@ L'endroit où un message a été posté. Passé à `Ad.confirm()`, renvoyé par 
 
 ## EndedAd
 
-Une pub postée et terminée, renvoyée par `ads.takeEnded()`. Étend `AdDelivery` : `messageId` et `channelId` désignent le message à supprimer.
+Une pub postée et terminée, renvoyée par `ads.takeEnded()` et `ads.listEnded()`. Étend `AdDelivery` : `messageId` et `channelId` désignent le message à supprimer.
 
 | Propriété | Type | Description |
 | --- | --- | --- |
@@ -87,7 +87,26 @@ Une pub postée et terminée, renvoyée par `ads.takeEnded()`. Étend `AdDeliver
 
 | Méthode | Renvoie | Description |
 | --- | --- | --- |
-| `confirmRemoved()` | `Promise<Result<void>>` | Signale le message supprimé. Appelle `POST /sdk/v1/ads/:adId/removed`, répété une fois en cas d'échec. Signaler deux fois ne change rien |
+| `confirmRemoved()` | `Promise<Result<void>>` | Signale le message supprimé. Appelle `PATCH /sdk/v1/ads/:adId` avec l'état `removed`, répété une fois en cas d'échec. Signaler deux fois ne change rien |
+| `reportRemovalFailed()` | `Promise<Result<void>>` | Signale que Discord refuse de supprimer le message, pour qu'il ne soit plus listé. Appelle `PATCH /sdk/v1/ads/:adId` avec l'état `removal_failed`, répété une fois en cas d'échec. Signaler deux fois ne change rien |
+
+## EndedAds
+
+Les pubs terminées de certains serveurs, renvoyées par `ads.listEnded()`.
+
+| Propriété | Type | Description |
+| --- | --- | --- |
+| `ads` | `EndedAd[]` | Les pubs terminées dont le message est encore sur Discord |
+| `retryAfterSeconds` | `number` | Secondes avant de redemander |
+
+## Shards
+
+Les shards que tient un processus de votre bot, parmi tous les shards du bot.
+
+| Propriété | Type | Description |
+| --- | --- | --- |
+| `ids` | `readonly number[]` | Les shards du processus, comme `client.shard.ids` |
+| `count` | `number` | Le nombre de shards du bot, comme `client.shard.count` |
 
 ## Guild
 

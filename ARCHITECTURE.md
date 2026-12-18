@@ -3,16 +3,16 @@
 The SDK is small on purpose. A folder holds one domain, and a file is named `<thing>.<role>.ts`
 after what it holds. Its test sits next to it.
 
-| Role                                           | What the file holds                                                     |
-| ---------------------------------------------- | ----------------------------------------------------------------------- |
-| `*.schema.ts`                                  | The API contract of a domain: its types, their schemas, its endpoints.  |
-| `*.client.ts`                                  | A class a caller creates: the public client, the HTTP client of an API. |
-| `*.resource.ts`                                | The calls on one resource of the API, reached from the client.          |
-| `*.store.ts`                                   | State kept between calls and shared by resources.                       |
-| `*.command.ts`                                 | The class that runs the `/discorads` command for one server.            |
-| `*.handler.ts`, `*.sender.ts`, `*.renderer.ts` | A function of the adapter: it routes, posts or renders.                 |
-| `*.initializer.ts`, `*.registrar.ts`           | A function of the adapter: it binds the SDK to a client, registers.     |
-| `*.test.ts`                                    | The tests of the file it is named after, through the public entries.    |
+| Role                                                           | What the file holds                                                        |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `*.schema.ts`                                                  | The API contract of a domain: its types, their schemas, its endpoints.     |
+| `*.client.ts`                                                  | A class a caller creates: the public client, the HTTP client of an API.    |
+| `*.resource.ts`                                                | The calls on one resource of the API, reached from the client.             |
+| `*.store.ts`                                                   | State kept between calls and shared by resources.                          |
+| `*.command.ts`                                                 | The class that runs the `/discorads` command for one server.               |
+| `*.handler.ts`, `*.sender.ts`, `*.renderer.ts`, `*.remover.ts` | A function of the adapter: it routes, posts, renders or deletes.           |
+| `*.initializer.ts`, `*.registrar.ts`, `*.poller.ts`            | A function of the adapter: it binds the SDK to a client, registers, polls. |
+| `*.test.ts`                                                    | The tests of the file it is named after, through the public entries.       |
 
 ```
 src/
@@ -26,15 +26,17 @@ src/
     discorads.schema.ts         Application, and the `me` endpoint
     backend.client.ts           BackendClient: the DiscorAds backend, identified by the API key
   ads/                          the ads of the application
-    ads.resource.ts             Ads: request(guildId), takeEnded(guildId), the ended ads per server
-    ad.schema.ts                GuildContext, Ad, AdMessage, EndedAd and their endpoints
+    ads.resource.ts             Ads: request(guildId), takeEnded(guildId), listEnded(shards)
+    ad.schema.ts                GuildContext, Ad, AdMessage, EndedAd, Shards and their endpoints
     wait.store.ts               WaitStore: the wait the API set for each server
   guilds/                       the off switch of each server
     guilds.resource.ts          Guilds: get, enable, disable
     guild.schema.ts             Guild and its endpoints
   discordjs/                    adapter for discord.js, published as @discorads/sdk/discordjs
     index.ts                    public entry of the adapter
-    client.initializer.ts       initialize: registers the command once the client is ready, answers it
+    client.initializer.ts       initialize: once the client is ready, registers the command, deletes ended ads
+    ended-ads.poller.ts         pollEndedAds: lists the ended ads of the shards of the client, each minute
+    ad.remover.ts               removeEndedAds: deletes their messages one at a time, reports each
     ad.sender.ts                sendAd: posts an ad and confirms it, deletes the ads that ended
     card.renderer.ts            Card, and how it is rendered (Components V2)
     command/                    the /discorads command
@@ -65,7 +67,8 @@ hands them to `Ads` and `Guilds`. Every call takes the server it is about, and t
 server is kept by server identifier, so the wait the API sets after an ad holds for every caller.
 Schemas are plain objects built by `schema.*`, endpoints
 are plain objects declared with `endpoint()`, and `initialize`, `sendAd`, `handleInteraction` and
-the card renderer are functions: none of them keeps state.
+the card renderer are functions: none of them keeps state. `pollEndedAds` keeps only the timer of
+its next poll, and stops once the client is no longer ready.
 
 ## How a call travels
 

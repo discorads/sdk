@@ -5,9 +5,12 @@ import {
   type AdAnswer,
   adEndpoints,
   type EndedAd,
+  type EndedAds,
   GUILD_CONTEXT_MAX_LENGTHS,
   type GuildContext,
+  type ListedEndedAd,
   type RequestAdOptions,
+  type Shards,
 } from './ad.schema.js';
 import type { WaitStore } from './wait.store.js';
 
@@ -32,7 +35,7 @@ function contextBody({ locale, name, description, memberCount }: RequestAdOption
   };
 }
 
-/** The ads of the application: request one for a server, hand out those that ended. */
+/** The ads of the application: request one for a server, hand out and list those that ended. */
 export class Ads {
   private readonly endedAds = new Map<string, Map<string, EndedAd>>();
 
@@ -68,21 +71,50 @@ export class Ads {
     return taken;
   }
 
+  /** Lists the ended ads on the servers of the shards this process holds, or on every server. */
+  async listEnded(shards?: Shards): Promise<Result<EndedAds>> {
+    const answer = await this.http.call(adEndpoints.listEnded, {
+      params: {},
+      query: {
+        status: 'ended',
+        ...(shards && { shards: shards.ids.join(','), shardCount: String(shards.count) }),
+      },
+      body: undefined,
+    });
+    if (!answer.success) {
+      return answer;
+    }
+    return ok({
+      ads: answer.data.ads.map((listed) => this.endedAd(listed)),
+      retryAfterSeconds: answer.data.retryAfterSeconds,
+    });
+  }
+
   private keepEndedAds(guildId: string, listed: NonNullable<AdAnswer['endedAds']>): void {
     if (listed.length === 0) {
       return;
     }
     const kept = this.endedAds.get(guildId) ?? new Map<string, EndedAd>();
-    for (const { id, messageId, channelId } of listed) {
-      kept.set(id, {
-        id,
-        messageId,
-        channelId,
-        confirmRemoved: () =>
-          this.http.call(adEndpoints.confirmRemoved, { params: { adId: id }, body: undefined }),
-      });
+    for (const ended of listed) {
+      kept.set(ended.id, this.endedAd(ended));
     }
     this.endedAds.set(guildId, kept);
+  }
+
+  private endedAd({ id, messageId, channelId }: ListedEndedAd): EndedAd {
+    const params = { adId: id };
+    return {
+      id,
+      messageId,
+      channelId,
+      confirmRemoved: () =>
+        this.http.call(adEndpoints.confirmRemoved, { params, body: { status: 'removed' } }),
+      reportRemovalFailed: () =>
+        this.http.call(adEndpoints.reportRemovalFailed, {
+          params,
+          body: { status: 'removal_failed' },
+        }),
+    };
   }
 
   private toAd(guildId: string, { ad, reason, retryAfterSeconds }: AdAnswer): Result<Ad> {
@@ -98,7 +130,11 @@ export class Ads {
       confirm: (delivery) =>
         this.http.call(adEndpoints.confirmDelivered, {
           params: { adId: ad.id },
-          body: delivery,
+          body: {
+            status: 'delivered',
+            messageId: delivery.messageId,
+            channelId: delivery.channelId,
+          },
         }),
     });
   }

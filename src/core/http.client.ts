@@ -10,7 +10,7 @@ export type PathParams<Path extends string> = Path extends `${string}:${infer Na
 
 /** One endpoint of an API: where it is, what it takes and answers, whether to repeat it. */
 export interface Endpoint<Path extends string, Body, Output> {
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   path: Path;
   input: Schema<Body>;
   output: Schema<Output>;
@@ -24,9 +24,10 @@ export function endpoint<Path extends string, Body, Output>(
   return definition;
 }
 
-/** What a call to an endpoint passes: its path parameters and its body. */
+/** What a call to an endpoint passes: its path parameters, its query and its body. */
 export interface EndpointCall<Path extends string, Body> {
   params: PathParams<Path>;
+  query?: Record<string, string> | undefined;
   body: Body;
 }
 
@@ -44,6 +45,7 @@ const STATUS_CODES: Readonly<Record<number, ErrorCode>> = {
   401: 'INVALID_API_KEY',
   403: 'APPLICATION_DISABLED',
   404: 'NOT_FOUND',
+  409: 'CONFLICT',
   429: 'RATE_LIMITED',
 };
 
@@ -60,6 +62,11 @@ function pathFor(path: string, params: Record<string, string>): string {
   return path.replace(/:([A-Za-z]+)/g, (_, name: string) => encodeURIComponent(params[name] ?? ''));
 }
 
+function queryFor(query: Record<string, string> | undefined): string {
+  const search = new URLSearchParams(query).toString();
+  return search === '' ? '' : `?${search}`;
+}
+
 /** Calls the endpoints of one API and turns every outcome into a result. */
 export abstract class HttpClient {
   protected constructor(private readonly options: HttpClientOptions) {}
@@ -68,7 +75,7 @@ export abstract class HttpClient {
 
   async call<Path extends string, Body, Output>(
     endpoint: Endpoint<Path, Body, Output>,
-    { params, body }: EndpointCall<Path, Body>,
+    { params, query, body }: EndpointCall<Path, Body>,
   ): Promise<Result<Output>> {
     const identity = this.authenticate();
     if (!identity.success) {
@@ -77,7 +84,7 @@ export abstract class HttpClient {
     if (!endpoint.input.accepts(body)) {
       return fail('INVALID_REQUEST', 'The values given do not match what the DiscorAds API takes.');
     }
-    const url = `${this.options.baseUrl}${pathFor(endpoint.path, params)}`;
+    const url = `${this.options.baseUrl}${pathFor(endpoint.path, params)}${queryFor(query)}`;
     const init: RequestInit = {
       method: endpoint.method,
       headers: { ...identity.data, 'content-type': 'application/json' },

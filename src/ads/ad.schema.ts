@@ -59,10 +59,23 @@ export interface Ad {
   confirm(delivery: AdDelivery): Promise<Result<void>>;
 }
 
-/** A posted ad that ended: its message to delete, with the call that reports it deleted. */
+/** A posted ad that ended: its message to delete, with the calls that report what became of it. */
 export interface EndedAd extends AdDelivery {
   id: string;
   confirmRemoved(): Promise<Result<void>>;
+  reportRemovalFailed(): Promise<Result<void>>;
+}
+
+/** The shards of a bot one of its processes holds, out of all the shards of the bot. */
+export interface Shards {
+  ids: readonly number[];
+  count: number;
+}
+
+/** The ended ads on the servers of some shards, and when to ask again. */
+export interface EndedAds {
+  ads: EndedAd[];
+  retryAfterSeconds: number;
 }
 
 /** Options of a single ad request: the server context, and whether the channel is age-restricted. */
@@ -133,10 +146,15 @@ const adMessageSchema: Schema<AdMessage> = schema.object({
   components: schema.array(actionRowSchema),
 });
 
-const adDeliverySchema: Schema<AdDelivery> = schema.object({
+const deliveredSchema = schema.object({
+  status: schema.literal('delivered'),
   messageId: schema.string(),
   channelId: schema.string(),
 });
+
+const removedSchema = schema.object({ status: schema.literal('removed') });
+
+const removalFailedSchema = schema.object({ status: schema.literal('removal_failed') });
 
 const endedAdSchema = schema.object({
   id: schema.string(),
@@ -168,7 +186,15 @@ const adAnswerSchema = schema.object({
 /** The answer to an ad request: an ad or why there is none, how long to wait, what ended. */
 export type AdAnswer = Infer<typeof adAnswerSchema>;
 
-/** The endpoints of the ads: request one for a server, confirm it posted, report it removed. */
+const endedAdsSchema = schema.object({
+  ads: schema.array(endedAdSchema),
+  retryAfterSeconds: schema.number(),
+});
+
+/** An ended ad as the API lists it. */
+export type ListedEndedAd = Infer<typeof endedAdSchema>;
+
+/** The endpoints of the ads: request one, list those that ended, report the state of each. */
 export const adEndpoints = {
   request: endpoint({
     method: 'POST',
@@ -178,16 +204,30 @@ export const adEndpoints = {
     retry: false,
   }),
   confirmDelivered: endpoint({
-    method: 'POST',
-    path: '/sdk/v1/ads/:adId/delivered',
-    input: adDeliverySchema,
+    method: 'PATCH',
+    path: '/sdk/v1/ads/:adId',
+    input: deliveredSchema,
     output: schema.nothing(),
     retry: true,
   }),
-  confirmRemoved: endpoint({
-    method: 'POST',
-    path: '/sdk/v1/ads/:adId/removed',
+  listEnded: endpoint({
+    method: 'GET',
+    path: '/sdk/v1/ads',
     input: schema.nothing(),
+    output: endedAdsSchema,
+    retry: true,
+  }),
+  confirmRemoved: endpoint({
+    method: 'PATCH',
+    path: '/sdk/v1/ads/:adId',
+    input: removedSchema,
+    output: schema.nothing(),
+    retry: true,
+  }),
+  reportRemovalFailed: endpoint({
+    method: 'PATCH',
+    path: '/sdk/v1/ads/:adId',
+    input: removalFailedSchema,
     output: schema.nothing(),
     retry: true,
   }),

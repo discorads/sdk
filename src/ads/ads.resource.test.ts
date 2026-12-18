@@ -232,9 +232,9 @@ describe('confirming an ad', () => {
 
     expect(confirmed).toEqual({ success: true, data: undefined });
     expect(api.requests[1]).toMatchObject({
-      method: 'POST',
-      path: '/sdk/v1/ads/ad_1/delivered',
-      body: { messageId: 'msg_1', channelId: 'chan_1' },
+      method: 'PATCH',
+      path: '/sdk/v1/ads/ad_1',
+      body: { status: 'delivered', messageId: 'msg_1', channelId: 'chan_1' },
     });
   });
 });
@@ -306,10 +306,10 @@ describe('ads that ended', () => {
 
     expect(removed).toEqual({ success: true, data: undefined });
     expect(api.requests[1]).toEqual({
-      method: 'POST',
-      path: '/sdk/v1/ads/ad_0/removed',
+      method: 'PATCH',
+      path: '/sdk/v1/ads/ad_0',
       authorization: 'Bearer da_test_key',
-      body: undefined,
+      body: { status: 'removed' },
     });
   });
 
@@ -331,6 +331,95 @@ describe('ads that ended', () => {
     api.reply(() => ({ body: { ad: AD, endedAds: [{ id: 'ad_0' }] } }));
 
     const result = await client.ads.request('guild_1');
+
+    expect(result).toMatchObject({ success: false, error: { code: 'INVALID_RESPONSE' } });
+  });
+});
+
+describe('listing the ads that ended', () => {
+  test('asks for the ended ads of every server when the bot has no shards', async () => {
+    api.reply(() => ({ body: { ads: [ENDED_AD], retryAfterSeconds: 60 } }));
+
+    const result = await client.ads.listEnded();
+
+    expect(result).toMatchObject({
+      success: true,
+      data: { ads: [ENDED_AD], retryAfterSeconds: 60 },
+    });
+    expect(api.requests).toEqual([
+      {
+        method: 'GET',
+        path: '/sdk/v1/ads?status=ended',
+        authorization: 'Bearer da_test_key',
+        body: undefined,
+      },
+    ]);
+  });
+
+  test('asks only for the servers of the shards the process holds', async () => {
+    api.reply(() => ({ body: { ads: [], retryAfterSeconds: 60 } }));
+
+    await client.ads.listEnded({ ids: [2, 3], count: 16 });
+
+    const url = new URL(api.requests[0]?.path ?? '', api.baseUrl);
+    expect(url.pathname).toBe('/sdk/v1/ads');
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      status: 'ended',
+      shards: '2,3',
+      shardCount: '16',
+    });
+  });
+
+  test('reports a listed ad deleted, or impossible to delete', async () => {
+    api.reply((request) =>
+      request.method === 'GET'
+        ? { body: { ads: [ENDED_AD], retryAfterSeconds: 60 } }
+        : { status: 204 },
+    );
+    const listed = await client.ads.listEnded();
+    const [ended] = listed.success ? listed.data.ads : [];
+
+    const removed = await ended?.confirmRemoved();
+    const failed = await ended?.reportRemovalFailed();
+
+    expect(removed).toEqual({ success: true, data: undefined });
+    expect(failed).toEqual({ success: true, data: undefined });
+    expect(api.requests.slice(1).map(({ method, path, body }) => [method, path, body])).toEqual([
+      ['PATCH', '/sdk/v1/ads/ad_0', { status: 'removed' }],
+      ['PATCH', '/sdk/v1/ads/ad_0', { status: 'removal_failed' }],
+    ]);
+  });
+
+  test('hands out the ads listed with an ad request with the same two reports', async () => {
+    api.reply((request) =>
+      request.path.endsWith('/ads')
+        ? { body: { ad: null, reason: 'NO_FILL', endedAds: [ENDED_AD] } }
+        : { status: 204 },
+    );
+    await client.ads.request('guild_1');
+    const [ended] = client.ads.takeEnded('guild_1');
+
+    await ended?.reportRemovalFailed();
+
+    expect(api.requests[1]).toMatchObject({
+      method: 'PATCH',
+      path: '/sdk/v1/ads/ad_0',
+      body: { status: 'removal_failed' },
+    });
+  });
+
+  test('returns the failure of the API', async () => {
+    api.reply(() => ({ status: 401 }));
+
+    const result = await client.ads.listEnded();
+
+    expect(result).toMatchObject({ success: false, error: { code: 'INVALID_API_KEY' } });
+  });
+
+  test('rejects a list without the time to wait', async () => {
+    api.reply(() => ({ body: { ads: [ENDED_AD] } }));
+
+    const result = await client.ads.listEnded();
 
     expect(result).toMatchObject({ success: false, error: { code: 'INVALID_RESPONSE' } });
   });

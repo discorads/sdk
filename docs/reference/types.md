@@ -8,8 +8,8 @@ description: The objects the SDK returns and accepts, property by property.
 ```ts
 import type {
   Ad, AdActionRow, AdDelivery, AdEmbed, AdLinkButton, AdMessage,
-  Application, ApplicationMode, EndedAd, Guild, GuildContext,
-  RequestAdOptions,
+  Application, ApplicationMode, EndedAd, EndedAds, Guild, GuildContext,
+  RequestAdOptions, Shards,
 } from '@discorads/sdk';
 ```
 
@@ -26,7 +26,7 @@ An ad to post, returned by `ads.request()`.
 
 | Method | Returns | Description |
 | --- | --- | --- |
-| `confirm(delivery: AdDelivery)` | `Promise<Result<void>>` | Reports where the message was posted. Calls `POST /sdk/v1/ads/:adId/delivered`, repeated once on failure. Confirming twice changes nothing |
+| `confirm(delivery: AdDelivery)` | `Promise<Result<void>>` | Reports where the message was posted. Calls `PATCH /sdk/v1/ads/:adId` with the status `delivered`, repeated once on failure. Confirming twice changes nothing |
 
 An ad not confirmed within two minutes is cancelled and its budget goes back to the advertiser.
 
@@ -77,7 +77,7 @@ Where a message was posted. Passed to `Ad.confirm()`, returned by `sendAd()`.
 
 ## EndedAd
 
-A posted ad that ended, returned by `ads.takeEnded()`. Extends `AdDelivery`: `messageId` and `channelId` locate the message to delete.
+A posted ad that ended, returned by `ads.takeEnded()` and `ads.listEnded()`. Extends `AdDelivery`: `messageId` and `channelId` locate the message to delete.
 
 | Property | Type | Description |
 | --- | --- | --- |
@@ -87,7 +87,26 @@ A posted ad that ended, returned by `ads.takeEnded()`. Extends `AdDelivery`: `me
 
 | Method | Returns | Description |
 | --- | --- | --- |
-| `confirmRemoved()` | `Promise<Result<void>>` | Reports the message deleted. Calls `POST /sdk/v1/ads/:adId/removed`, repeated once on failure. Reporting twice changes nothing |
+| `confirmRemoved()` | `Promise<Result<void>>` | Reports the message deleted. Calls `PATCH /sdk/v1/ads/:adId` with the status `removed`, repeated once on failure. Reporting twice changes nothing |
+| `reportRemovalFailed()` | `Promise<Result<void>>` | Reports that Discord refuses to delete the message, so that it is no longer listed. Calls `PATCH /sdk/v1/ads/:adId` with the status `removal_failed`, repeated once on failure. Reporting twice changes nothing |
+
+## EndedAds
+
+The ended ads of some servers, returned by `ads.listEnded()`.
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `ads` | `EndedAd[]` | The ended ads whose message is still on Discord |
+| `retryAfterSeconds` | `number` | Seconds before asking again |
+
+## Shards
+
+The shards one process of your bot holds, out of all the shards of the bot.
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `ids` | `readonly number[]` | The shards of the process, such as `client.shard.ids` |
+| `count` | `number` | The number of shards of the bot, such as `client.shard.count` |
 
 ## Guild
 

@@ -41,7 +41,7 @@ describe('sending an ad after an interaction', () => {
         '/sdk/v1/guilds/guild_1/ads',
         { locale: 'fr', name: 'Quiz Night', description: 'Trivia every Friday', memberCount: 1234 },
       ],
-      ['/sdk/v1/ads/ad_1/delivered', { messageId: 'message_1', channelId: 'channel_1' }],
+      ['/sdk/v1/ads/ad_1', { status: 'delivered', messageId: 'message_1', channelId: 'channel_1' }],
     ]);
   });
 
@@ -113,7 +113,7 @@ describe('deleting the ads that ended', () => {
 
   function answerWith(answer: Record<string, unknown>, removedStatus = 204) {
     api.reply((request) =>
-      request.path.endsWith('/removed')
+      reportOf(request) === 'ad_0 removed'
         ? { status: removedStatus }
         : request.path.endsWith('/ads')
           ? { body: { ...answer, endedAds: [ENDED_AD] } }
@@ -121,8 +121,21 @@ describe('deleting the ads that ended', () => {
     );
   }
 
+  function reportOf(request: { method: string; path: string; body?: unknown }): string {
+    const status = (request.body as { status?: string } | undefined)?.status;
+    return `${request.path.split('/').at(-1)} ${status}`;
+  }
+
+  function apiPaths(): string[] {
+    return api.requests.map((request) => request.path);
+  }
+
+  function reports(): string[] {
+    return api.requests.filter((request) => request.method === 'PATCH').map(reportOf);
+  }
+
   function removedPaths(): string[] {
-    return api.requests.map((request) => request.path).filter((path) => path.endsWith('/removed'));
+    return reports().filter((report) => report.endsWith(' removed'));
   }
 
   test('deletes the message of an ended ad and reports it, beside the new ad', async () => {
@@ -133,7 +146,7 @@ describe('deleting the ads that ended', () => {
 
     expect(result.success).toBe(true);
     expect(recorded.followUps).toEqual([AD.message]);
-    await vi.waitFor(() => expect(removedPaths()).toEqual(['/sdk/v1/ads/ad_0/removed']));
+    await vi.waitFor(() => expect(removedPaths()).toEqual(['ad_0 removed']));
     expect(recorded.deleted).toEqual([ENDED_ROUTE]);
   });
 
@@ -145,7 +158,7 @@ describe('deleting the ads that ended', () => {
 
     expect(result).toMatchObject({ success: false, error: { code: 'GUILD_NOT_ENABLED' } });
     expect(recorded.followUps).toEqual([]);
-    await vi.waitFor(() => expect(removedPaths()).toEqual(['/sdk/v1/ads/ad_0/removed']));
+    await vi.waitFor(() => expect(removedPaths()).toEqual(['ad_0 removed']));
     expect(recorded.deleted).toEqual([ENDED_ROUTE]);
   });
 
@@ -162,35 +175,52 @@ describe('deleting the ads that ended', () => {
 
   test('reports a message someone already deleted as removed', async () => {
     answerWith({ ad: null, reason: 'NO_FILL' });
-    const { interaction } = answeredInteraction({ deleteErrorCode: 10008 });
+    const { interaction } = answeredInteraction({ deleteError: { code: 10008, status: 404 } });
 
     await sendAd(client, interaction);
 
-    await vi.waitFor(() => expect(removedPaths()).toEqual(['/sdk/v1/ads/ad_0/removed']));
+    await vi.waitFor(() => expect(removedPaths()).toEqual(['ad_0 removed']));
   });
 
   test('reports a message whose channel was deleted as removed', async () => {
     answerWith({ ad: null, reason: 'NO_FILL' });
-    const { interaction } = answeredInteraction({ deleteErrorCode: 10003 });
+    const { interaction } = answeredInteraction({ deleteError: { code: 10003, status: 404 } });
 
     await sendAd(client, interaction);
 
-    await vi.waitFor(() => expect(removedPaths()).toEqual(['/sdk/v1/ads/ad_0/removed']));
+    await vi.waitFor(() => expect(removedPaths()).toEqual(['ad_0 removed']));
   });
 
   test.each([
     ['the bot lacks a permission', 50013],
     ['the bot cannot see the channel', 50001],
-  ])('keeps the ad listed and still posts the new one when %s', async (_, code) => {
-    answerWith({ ad: AD });
-    const { interaction, recorded } = answeredInteraction({ deleteErrorCode: code });
+  ])(
+    'reports the message impossible to remove and still posts the new ad when %s',
+    async (_, code) => {
+      answerWith({ ad: AD });
+      const { interaction, recorded } = answeredInteraction({ deleteError: { code, status: 403 } });
 
-    const result = await sendAd(client, interaction);
+      const result = await sendAd(client, interaction);
+
+      expect(result.success).toBe(true);
+      expect(recorded.followUps).toEqual([AD.message]);
+      await vi.waitFor(() => expect(reports()).toContain('ad_0 removal_failed'));
+      expect(removedPaths()).toEqual([]);
+    },
+  );
+
+  test.each([
+    ['Discord limits the bot', { code: 0, status: 429 }],
+    ['Discord fails', { code: 0, status: 500 }],
+  ])('reports nothing when %s, so the ad is listed again', async (_, error) => {
+    answerWith({ ad: null, reason: 'NO_FILL' });
+    const { interaction, recorded } = answeredInteraction({ deleteError: error });
+
+    await sendAd(client, interaction);
     await new Promise((resolve) => setTimeout(resolve, 50));
 
-    expect(result.success).toBe(true);
-    expect(recorded.followUps).toEqual([AD.message]);
-    expect(removedPaths()).toEqual([]);
+    expect(recorded.deleted).toEqual([]);
+    expect(apiPaths()).toEqual(['/sdk/v1/guilds/guild_1/ads']);
   });
 
   test('still posts the new ad when the API cannot record the deletion', async () => {
