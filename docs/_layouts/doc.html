@@ -7,8 +7,10 @@ layout: default
 {%- assign flat = '' | split: '' -%}
 {%- for group in site.data.nav -%}{%- for item in group.items -%}{%- assign flat = flat | push: item -%}{%- endfor -%}{%- endfor -%}
 <div class="shell">
+  {%- assign current_title = '' -%}
+  {%- for item in flat -%}{%- if item.ref == page.ref -%}{%- assign current_title = item.title[lang] -%}{%- endif -%}{%- endfor %}
   <details class="side" id="side" open>
-    <summary>{{ t.menu }}</summary>
+    <summary><span class="side-label">{{ t.menu }}</span>{% if current_title != '' %}<span class="side-current">{{ current_title }}</span>{% endif %}</summary>
     <nav aria-label="{{ t.docs }}">
       {%- for group in site.data.nav %}
       {%- if group.code %}
