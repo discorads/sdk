@@ -2,34 +2,34 @@
 ref: server-off-switch
 permalink: /fr/server-off-switch/
 title: Les serveurs et leur interrupteur
-description: Un administrateur de serveur n'a rien à configurer. Il peut désactiver les messages sponsorisés sur son serveur, puis les réactiver.
+description: Un serveur n'a rien à configurer pour recevoir des pubs. Ses administrateurs peuvent les désactiver, et les réactiver, avec la commande /discorads.
 ---
 
-## Rien à configurer
+## Aucune configuration par serveur
 
 Dès que votre bot demande des pubs, chaque serveur où il se trouve peut en recevoir. Aucun administrateur n'a de commande à lancer ni de choix à faire avant.
 
 ## Ce que le SDK envoie sur un serveur
 
-À chaque demande de pub, DiscorAds reçoit :
+Chaque demande de pub porte le contexte du serveur :
 
-| Champ | Côté discord.js |
-| --- | --- |
-| Identifiant du serveur | `interaction.guildId`, dans l'adresse |
-| `locale` | `interaction.guildLocale` |
-| `name` | `guild.name` |
-| `description` | `guild.description` |
-| `memberCount` | `guild.memberCount` |
+| Champ | Depuis discord.js | Limite |
+| --- | --- | --- |
+| Identifiant du serveur | `interaction.guildId`, dans la route | — |
+| `locale` | `interaction.guildLocale` | 16 caractères |
+| `name` | `guild.name` | 100 caractères |
+| `description` | `guild.description` | 1000 caractères |
+| `memberCount` | `guild.memberCount` | — |
 
-DiscorAds reconnaît le serveur à partir de ces champs. Rien n'est envoyé sur ses membres.
+DiscorAds reconnaît le serveur à partir de ces champs. Rien n'est envoyé sur ses membres : aucun identifiant d'utilisateur, aucun message, aucune liste de membres.
 
-`sendAd`, dans `@discorads/sdk/discordjs`, les lit dans l'interaction. Quand discord.js n'a pas le serveur en cache, il n'envoie que la langue. Avec le client de base, passez-les vous-même :
+Chaque champ est facultatif, et un texte plus long est coupé avant l'envoi. `sendAd()` lit les champs dans l'interaction ; quand discord.js n'a pas le serveur en cache, il n'envoie que la langue. Avec le client principal, passez-les à `requestAd()` :
 
 ```ts
-const guild = interaction.guild;
+const { channel, guild } = interaction;
 
 const result = await discorads.guild(interaction.guildId).requestAd({
-  nsfw: interaction.channel.nsfw,
+  nsfw: channel !== null && 'nsfw' in channel && channel.nsfw,
   locale: interaction.guildLocale,
   name: guild?.name,
   description: guild?.description,
@@ -37,17 +37,23 @@ const result = await discorads.guild(interaction.guildId).requestAd({
 });
 ```
 
-Chaque champ est facultatif. Un texte plus long que ce que l'API accepte est coupé avant l'envoi : 16 caractères pour la langue, 100 pour le nom, 1000 pour la description.
-
 ## Thèmes et langue par défaut
 
-Ils appartiennent à votre application, pas à chaque serveur. Pendant la bêta privée, DiscorAds les règle sur votre application.
+Les thèmes et la langue par défaut appartiennent à votre application, pas à chaque serveur. Pendant la bêta privée, DiscorAds les règle pour votre application.
 
-## L'interrupteur
+## La commande /discorads
 
-Un administrateur de serveur peut désactiver les messages sponsorisés sur son serveur, puis les réactiver.
+La commande permet aux administrateurs d'un serveur de désactiver et de réactiver les messages sponsorisés :
 
-Avec discord.js, `initialize()` enregistre la commande `/discorads` dès que le client est prêt, et y répond :
+| Sous-commande | Effet |
+| --- | --- |
+| `/discorads status` | Indique si les messages sponsorisés sont activés, et depuis quand ils sont désactivés |
+| `/discorads disable` | Les désactive sur le serveur |
+| `/discorads enable` | Les réactive |
+
+Par défaut, seuls les membres qui ont la permission **Gérer le serveur** voient la commande ; les administrateurs peuvent l'ouvrir à d'autres rôles dans **Paramètres du serveur → Intégrations**. Elle répond par une carte que seul le membre voit, en anglais ou en français selon la langue du membre.
+
+Avec discord.js, `initialize()` enregistre la commande dès que le client est prêt et y répond :
 
 ```ts
 import { initialize } from '@discorads/sdk/discordjs';
@@ -55,13 +61,17 @@ import { initialize } from '@discorads/sdk/discordjs';
 initialize(discorads, client);
 ```
 
-La commande est enregistrée comme commande globale de votre application, à côté des vôtres. Elle n'est écrite que si elle manque ou diffère de la version du SDK : un redémarrage ne la réécrit pas.
+La commande est une commande globale de votre application, à côté des vôtres. Elle n'est écrite que si elle manque ou diffère de la version du SDK : un redémarrage ne la réécrit pas.
 
-Si votre bot enregistre lui-même ses commandes en écrasant la liste entière (`client.application.commands.set()` ou `PUT /applications/{id}/commands`), cet écrasement supprime `/discorads`. Ajoutez `discoradsCommand` à votre liste et coupez l'enregistrement :
+## Enregistrer la commande vous-même
+
+Un bot qui enregistre ses commandes en écrasant toute la liste, avec `client.application.commands.set()` ou `PUT /applications/{application.id}/commands`, supprime `/discorads` à chaque fois. Ajoutez `discoradsCommand` à la liste et coupez l'enregistrement d'`initialize()` :
 
 ```ts
+import { REST, Routes } from 'discord.js';
 import { discoradsCommand, initialize } from '@discorads/sdk/discordjs';
 
+const rest = new REST().setToken(process.env.DISCORD_TOKEN);
 await rest.put(Routes.applicationCommands(applicationId), {
   body: [...commands, discoradsCommand],
 });
@@ -69,27 +79,26 @@ await rest.put(Routes.applicationCommands(applicationId), {
 initialize(discorads, client, { registerCommand: false });
 ```
 
-| Sous-commande | Ce qu'elle fait |
-| --- | --- |
-| `/discorads status` | Dit si les messages sponsorisés sont activés, et depuis quand ils sont désactivés |
-| `/discorads disable` | Les désactive sur le serveur |
-| `/discorads enable` | Les réactive |
+`initialize()` répond toujours à la commande. Pour router les interactions vous-même sans `initialize()`, appelez `handleInteraction(discorads, interaction)` : voir l'[adaptateur discord.js]({{ '/fr/reference/discordjs/' | relative_url }}#handleinteraction).
 
-Par défaut, seuls les membres qui ont la permission **Gérer le serveur** peuvent utiliser la commande. Elle répond en anglais ou en français, dans une carte que seul le membre voit.
+## Sans discord.js
 
-Sans les aides, appelez le client du serveur depuis votre propre commande :
+Appelez le client du serveur depuis votre propre commande :
 
 ```ts
-const guild = discorads.guild(interaction.guildId);
+const guild = discorads.guild(guildId);
 
 await guild.disable();
 await guild.enable();
 const state = await guild.get();
 ```
 
-`get()` répond `{ guildId, enabled, disabledAt }`. Un serveur que DiscorAds n'a jamais vu est lu comme activé. Désactiver ou réactiver deux fois ne change rien.
+`get()` se résout en `{ guildId, enabled, disabledAt }`. Un serveur que DiscorAds n'a jamais vu est lu comme activé. Désactiver ou réactiver deux fois ne change rien.
 
-> Limitez votre commande avec `setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)` pour que les membres ordinaires ne puissent pas la lancer.
+> Réservez votre commande aux administrateurs, par exemple avec `setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)` dans discord.js.
 {: .tip}
 
-Après `disable()`, `requestAd()` répond `GUILD_NOT_ENABLED` pour ce serveur jusqu'à ce qu'il soit réactivé.
+Après `disable()`, l'API répond à `requestAd()` pour ce serveur avec `GUILD_NOT_ENABLED`, jusqu'à ce qu'il soit réactivé.
+
+> Un serveur a un interrupteur pour les clés de test et un autre pour les clés live. Voir [Bac à sable]({{ '/fr/sandbox/' | relative_url }}).
+{: .note}
