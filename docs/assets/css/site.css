@@ -177,11 +177,11 @@ a {
   font-size: 0.9rem;
   cursor: pointer;
   transition:
-    border-color 0.15s,
+    background 0.15s,
     color 0.15s;
 }
 .search-trigger:hover {
-  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
   color: var(--fg);
 }
 .search-trigger-label {
@@ -209,9 +209,7 @@ kbd {
   border-radius: 0.8rem;
   background: var(--card);
   color: var(--fg);
-  box-shadow:
-    0 24px 60px -12px rgb(17 12 46 / 0.35),
-    0 0 0 1px color-mix(in srgb, var(--brand) 12%, transparent);
+  box-shadow: 0 24px 60px -12px rgb(17 12 46 / 0.35);
   overflow: hidden;
 }
 .search[open] {
@@ -229,7 +227,7 @@ kbd {
   gap: 0.7rem;
   padding: 0.85rem 1rem;
   border-bottom: 1px solid var(--border);
-  color: var(--brand-strong);
+  color: var(--muted-fg);
 }
 .search-box input {
   flex: 1;
@@ -268,15 +266,13 @@ kbd {
   display: grid;
   gap: 0.1rem;
   padding: 0.55rem 0.75rem;
-  border-left: 2px solid transparent;
   border-radius: 0.45rem;
   color: var(--fg);
   text-decoration: none;
 }
 .search-result a:hover,
 .search-result[aria-selected="true"] a {
-  background: var(--brand-soft);
-  border-left-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
 }
 .search-result-crumb {
   font-size: 0.78rem;
