@@ -5,6 +5,10 @@ title: Changelog
 description: What changed in each version of the package.
 ---
 
+## 0.1.0-beta.4
+
+- `sendAd()` takes a third argument, `SendAdOptions`. `{ ephemeral: true }` shows the ad only to the member who used the bot, after a slash command as after a button, a select menu or a modal. Without it, the ad stays public.
+
 ## 0.1.0-beta.3
 
 - **Breaking:** `GuildClient` and `discorads.guild(id)` are gone. The calls are grouped by resource and take the server they are about: `discorads.ads.request(guildId, context)` and `discorads.ads.takeEnded(guildId)` replace `guild(id).requestAd()` and `guild(id).takeEndedAds()`; `discorads.guilds.get(guildId)`, `enable(guildId)` and `disable(guildId)` replace the methods of the same name. The wait and the ended ads are still kept per server.

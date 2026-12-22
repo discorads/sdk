@@ -40,6 +40,33 @@ Hors d'une interaction, `channel.send(result.data.message)` prend le même conte
 > Postez le message sans le modifier et dans un message à part. La mention **Sponsorisé** et le bouton suivi en font partie.
 {: .warning}
 
+## Publique ou éphémère
+
+Par défaut, une pub est publique : tout le salon la voit. Après une interaction, vous pouvez ne la montrer qu'au membre qui a utilisé votre bot. Avec `sendAd()`, quelle que soit l'interaction (commande slash, menu contextuel, bouton, menu déroulant ou formulaire) :
+
+```ts
+await sendAd(discorads, interaction, { ephemeral: true });
+```
+
+Avec le client principal, ajoutez l'indicateur au moment de poster. Le reste du message ne change pas :
+
+```ts
+import { MessageFlags } from 'discord.js';
+
+const sent = await interaction.followUp({ ...result.data.message, flags: MessageFlags.Ephemeral });
+```
+
+Choisissez-la quand votre bot répond en privé, pour qu'une commande privée n'affiche pas une pub à tout le salon. Avant de le faire :
+
+- Un seul membre voit la pub au lieu de tout le salon : elle peut recevoir moins de clics, et seuls les clics sont payés.
+- Elle compte comme toute autre pub : le serveur attend aussi longtemps avant la suivante.
+- Elle se confirme de la même façon.
+- Discord ne propose les messages éphémères qu'après une interaction : `channel.send()` poste toujours un message public.
+- Elle quitte l'écran quand le membre la ferme ou redémarre Discord. Une fois terminée, elle est listée comme les autres, et un message que Discord ne trouve plus compte comme supprimé.
+
+> Après `deferReply()`, envoyez votre réponse avec `editReply()` avant la pub. Tant que ce n'est pas fait, Discord met le premier message de suivi à la place de la réponse en attente et ignore son indicateur.
+{: .warning}
+
 ## Confirmer
 
 ```ts

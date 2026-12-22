@@ -40,6 +40,33 @@ Outside an interaction, `channel.send(result.data.message)` takes the same paylo
 > Post the message unchanged and as its own message. The **Sponsored** label and the tracked button are part of it.
 {: .warning}
 
+## Public or ephemeral
+
+By default an ad is public: the whole channel sees it. After an interaction, you can show it only to the member who used your bot. With `sendAd()`, whatever the interaction (slash command, context menu, button, select menu or modal):
+
+```ts
+await sendAd(discorads, interaction, { ephemeral: true });
+```
+
+With the core client, add the flag when you post. The rest of the message stays unchanged:
+
+```ts
+import { MessageFlags } from 'discord.js';
+
+const sent = await interaction.followUp({ ...result.data.message, flags: MessageFlags.Ephemeral });
+```
+
+Choose it when your bot answers in private, so that a private command does not post an ad for the whole channel. Before you do:
+
+- One member sees the ad instead of the whole channel, so it can get fewer clicks, and only clicks are paid.
+- It counts like any other ad: the server waits as long before the next one.
+- It is confirmed the same way.
+- Discord only offers ephemeral messages after an interaction: `channel.send()` always posts a public message.
+- It leaves the screen when the member dismisses it or restarts Discord. Once it has ended it is listed like any other, and a message Discord no longer finds counts as deleted.
+
+> After `deferReply()`, send your answer with `editReply()` before the ad. Until then, Discord puts the first follow-up in place of the pending answer and ignores its flag.
+{: .warning}
+
 ## Confirm
 
 ```ts

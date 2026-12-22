@@ -87,6 +87,8 @@ Lancez `/quiz` sur un serveur où votre bot est installé. La pub suit votre ré
 
 `sendAd()` se résout en `Result<AdDelivery>` et ne lève jamais d'exception. Quand aucune pub n'est disponible, ou que DiscorAds est injoignable, `result.success` vaut `false` et `result.error.code` en donne la raison : votre gestionnaire n'a besoin ni de `try`/`catch` ni d'une branche pour ce cas. Voir [Quand il n'y a pas de pub]({{ '/fr/no-ad/' | relative_url }}).
 
+Tout le salon voit la pub. Pour ne la montrer qu'au membre qui a lancé la commande, passez `{ ephemeral: true }` en troisième argument. Voir [Publique ou éphémère]({{ '/fr/show-an-ad/' | relative_url }}#publique-ou-éphémère).
+
 > Les vraies pubs arrivent avec la clé live, qui commence par `da_live_`. Gardez-la dans l'environnement de votre bot de production, et la clé de test partout ailleurs.
 {: .tip}
 
