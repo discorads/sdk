@@ -3,9 +3,14 @@ import type {
   InteractionReplyOptions,
   MessageCreateOptions,
 } from 'discord.js';
+import { MessageFlags } from 'discord.js';
 import { afterEach, beforeEach, describe, expect, expectTypeOf, test, vi } from 'vitest';
 import { type ApiServer, startApiServer } from '../../tests/support/api-server.js';
-import { answeredInteraction } from '../../tests/support/discord-interactions.js';
+import {
+  answeredInteraction,
+  commandInteraction,
+  selectInteraction,
+} from '../../tests/support/discord-interactions.js';
 import { AD, ENDED_AD } from '../../tests/support/fixtures.js';
 import { type AdMessage, DiscorAdsClient } from '../index.js';
 import { sendAd } from './index.js';
@@ -43,6 +48,39 @@ describe('sending an ad after an interaction', () => {
       ],
       ['/sdk/v1/ads/ad_1', { status: 'delivered', messageId: 'message_1', channelId: 'channel_1' }],
     ]);
+  });
+
+  test.each([
+    ['a slash command', () => commandInteraction('quiz', 'start')],
+    ['a component of the bot', () => selectInteraction('quiz-answer')],
+  ])('shows the ad to the member alone after %s when asked to', async (_, answered) => {
+    api.reply((request) =>
+      request.path.endsWith('/ads') ? { body: { ad: AD } } : { status: 204 },
+    );
+    const { interaction, recorded } = answered();
+
+    const result = await sendAd(client, interaction, { ephemeral: true });
+
+    expect(result).toEqual({
+      success: true,
+      data: { messageId: 'message_1', channelId: 'channel_1' },
+    });
+    expect(recorded.followUps).toEqual([{ ...AD.message, flags: MessageFlags.Ephemeral }]);
+    expect(api.requests.at(-1)).toMatchObject({
+      path: '/sdk/v1/ads/ad_1',
+      body: { status: 'delivered', messageId: 'message_1', channelId: 'channel_1' },
+    });
+  });
+
+  test('shows the ad to the whole channel when the option is off', async () => {
+    api.reply((request) =>
+      request.path.endsWith('/ads') ? { body: { ad: AD } } : { status: 204 },
+    );
+    const { interaction, recorded } = commandInteraction('quiz', 'start');
+
+    await sendAd(client, interaction, { ephemeral: false });
+
+    expect(recorded.followUps).toEqual([AD.message]);
   });
 
   test('still asks for an ad with the server locale when discord.js has not cached the server', async () => {

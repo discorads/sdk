@@ -1,12 +1,11 @@
 import type { APIMessageTopLevelComponent, InteractionReplyOptions } from 'discord.js';
+import { COMPONENTS_V2, EPHEMERAL } from './message.flags.js';
 
 const CONTAINER = 17;
 const SECTION = 9;
 const TEXT = 10;
 const THUMBNAIL = 11;
 const SEPARATOR = 14;
-const EPHEMERAL = 64;
-const COMPONENTS_V2 = 32768;
 const BRAND_COLOR = 0x815cf0;
 const ERROR_COLOR = 0xca2121;
 const LOGO_URL = 'https://discorads.com/img/icon.png';

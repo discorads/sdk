@@ -12,6 +12,7 @@ after what it holds. Its test sits next to it.
 | `*.command.ts`                                                 | The class that runs the `/discorads` command for one server.               |
 | `*.handler.ts`, `*.sender.ts`, `*.renderer.ts`, `*.remover.ts` | A function of the adapter: it routes, posts, renders or deletes.           |
 | `*.initializer.ts`, `*.registrar.ts`, `*.poller.ts`            | A function of the adapter: it binds the SDK to a client, registers, polls. |
+| `*.flags.ts`                                                   | Discord bit flags, since discord.js is imported for its types only.        |
 | `*.test.ts`                                                    | The tests of the file it is named after, through the public entries.       |
 
 ```
@@ -39,6 +40,7 @@ src/
     ad.remover.ts               removeEndedAds: deletes their messages one at a time, reports each
     ad.sender.ts                sendAd: posts an ad and confirms it, deletes the ads that ended
     card.renderer.ts            Card, and how it is rendered (Components V2)
+    message.flags.ts            the Discord message flags the adapter sets
     command/                    the /discorads command
       command.definition.ts     the command as Discord registers it, and its menu identifiers
       command.handler.ts        handleInteraction: routes an interaction, answers with a card

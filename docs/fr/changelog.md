@@ -5,6 +5,10 @@ title: Journal des versions
 description: Ce qui a changé dans chaque version du paquet.
 ---
 
+## 0.1.0-beta.4
+
+- `sendAd()` prend un troisième argument, `SendAdOptions`. `{ ephemeral: true }` ne montre la pub qu'au membre qui a utilisé le bot, après une commande slash comme après un bouton, un menu déroulant ou un formulaire. Sans lui, la pub reste publique.
+
 ## 0.1.0-beta.3
 
 - **Changement cassant :** `GuildClient` et `discorads.guild(id)` disparaissent. Les appels sont rangés par ressource et prennent le serveur qu'ils concernent : `discorads.ads.request(guildId, context)` et `discorads.ads.takeEnded(guildId)` remplacent `guild(id).requestAd()` et `guild(id).takeEndedAds()` ; `discorads.guilds.get(guildId)`, `enable(guildId)` et `disable(guildId)` remplacent les méthodes du même nom. Le délai et les pubs terminées restent gardés par serveur.

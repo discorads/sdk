@@ -87,6 +87,8 @@ Run `/quiz` on a server where your bot is installed. The ad follows your answer,
 
 `sendAd()` resolves to a `Result<AdDelivery>` and never throws. When no ad is available, or DiscorAds cannot be reached, `result.success` is `false` and `result.error.code` gives the reason: your handler needs neither `try`/`catch` nor a branch for it. See [When there is no ad]({{ '/no-ad/' | relative_url }}).
 
+The whole channel sees the ad. To show it only to the member who ran the command, pass `{ ephemeral: true }` as the third argument. See [Public or ephemeral]({{ '/show-an-ad/' | relative_url }}#public-or-ephemeral).
+
 > Real ads come with the live key, which starts with `da_live_`. Keep it in the environment of your production bot, and the test key in every other.
 {: .tip}
 
