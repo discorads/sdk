@@ -45,3 +45,20 @@ jobs:
       - run: npm publish --tag "$CHANNEL"
         env:
           CHANNEL: ${{ steps.channel.outputs.name }}
+
+  promote:
+    name: Keep latest on the newest beta until a stable version exists
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: ./scripts/promote-latest.sh
