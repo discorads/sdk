@@ -88,6 +88,11 @@ The `release` workflow checks the tag against `package.json`, runs every check a
 A version with a suffix, such as `0.1.0-beta.1`, goes to the `beta` channel, installed with
 `npm install @discorads/sdk@beta`. A plain version, such as `0.1.0`, goes to `latest`.
 
+Until a plain version exists, the workflow also points `latest` at each new beta, so that
+`npm install @discorads/sdk` does not install an old one. Once `latest` holds a plain version, betas
+leave it alone. This needs **Allow npm dist-tag** in the trusted publisher settings of the package on
+npmjs.com. If the job fails, the version is still published: run the failed job again.
+
 ## License
 
 MIT
